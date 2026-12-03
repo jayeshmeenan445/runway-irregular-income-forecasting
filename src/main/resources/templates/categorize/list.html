@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle : 'Categorization'}">
+        Categorization
+    </title>
+</head>
+
+<body>
+
+    <div th:replace="~{layout :: shell(~{::main})}">
+
+        <main class="page-content">
+
+            <section class="page-header">
+                <div>
+                    <h1>Categorization</h1>
+                    <p>
+                        Review transaction categories, apply automatic categorization, and manage merchant rules.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Flash messages -->
+            <div th:if="${successMessage != null}" class="alert alert-success" role="alert" th:text="${successMessage}">
+            </div>
+
+            <div th:if="${errorMessage != null}" class="alert alert-danger" role="alert" th:text="${errorMessage}">
+            </div>
+
+            <!-- Run automatic categorization -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>Automatic categorization</h2>
+                </div>
+
+                <div class="card-body">
+                    <p>
+                        Apply your saved merchant rules first, then use built-in keyword matching and the learning model for transactions that do not match a rule.
+                    </p>
+
+                    <form th:action="@{/categorization/run}" method="post">
+
+                        <button type="submit" class="btn btn-primary">
+                        Run categorization
+                    </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Transactions -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>Transactions</h2>
+                </div>
+
+                <div class="card-body">
+
+                    <div th:if="${transactions == null or #lists.isEmpty(transactions)}">
+                        <p>No transactions available.</p>
+                        <a th:href="@{/imports/new}" class="btn btn-primary">
+                        Import a statement
+                    </a>
+                    </div>
+
+                    <div th:unless="${transactions == null or #lists.isEmpty(transactions)}" class="table-responsive">
+
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Account</th>
+                                    <th>Amount</th>
+                                    <th>Category</th>
+                                    <th>Source</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr th:each="transaction : ${transactions}">
+
+                                    <td th:text="${transaction.date}">
+                                        2026-12-01
+                                    </td>
+
+                                    <td th:text="${transaction.description}">
+                                        Transaction description
+                                    </td>
+
+                                    <td th:text="${transaction.accountName}">
+                                        Account
+                                    </td>
+
+                                    <td>
+                                        <span th:text="${transaction.currencyCode}">
+                                    INR
+                                </span>
+                                        <span th:text="${#numbers.formatDecimal(transaction.amount, 1, 2)}">
+                                    0.00
+                                </span>
+                                    </td>
+
+                                    <td>
+                                        <form th:action="@{/categorization/transactions/{id}/category(id=${transaction.id})}" method="post" class="category-form">
+
+                                            <select name="category" class="form-select" required>
+
+                                        <option value=""
+                                                disabled
+                                                th:selected="${transaction.category == null}">
+                                            Select category
+                                        </option>
+
+                                        <option th:each="category : ${categories}"
+                                                th:value="${category}"
+                                                th:text="${category}"
+                                                th:selected="${category == transaction.category}">
+                                            Category
+                                        </option>
+
+                                        <option value="Uncategorized"
+                                                th:selected="${transaction.category == 'Uncategorized'}">
+                                            Uncategorized
+                                        </option>
+
+                                    </select>
+
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input" name="createRule" value="true" th:id="${'remember-' + transaction.id}">
+
+                                                <label class="form-check-label" th:for="${'remember-' + transaction.id}">
+                                            Remember this merchant
+                                        </label>
+                                            </div>
+
+                                            <button type="submit" class="button button-secondary">
+    Save
+</button>
+
+                                        </form>
+                                    </td>
+
+                                    <td>
+                                        <span th:text="${transaction.categorySource != null
+                                    ? transaction.categorySource : 'NONE'}">
+                                    NONE
+                                </span>
+                                    </td>
+
+                                    <td>
+                                        <span th:if="${transaction.categorySource == 'MANUAL'}">
+                                    Manually categorized
+                                </span>
+
+                                        <span th:if="${transaction.categorySource != 'MANUAL'}">
+                                    Editable
+                                </span>
+                                    </td>
+
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Merchant rules -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>Merchant rules</h2>
+                </div>
+
+                <div class="card-body">
+
+                    <p>
+                        Create a rule to automatically assign a category whenever a transaction description matches a merchant.
+                    </p>
+
+                    <form th:action="@{/categorization/rules}" method="post" class="rule-form">
+
+                        <div class="form-group">
+                            <label for="merchant">
+                            Merchant name
+                        </label>
+
+                            <input type="text" id="merchant" name="merchant" class="form-control" placeholder="Example: Swiggy" required maxlength="150">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ruleCategory">
+                            Category
+                        </label>
+
+                            <select id="ruleCategory" name="category" class="form-select" required>
+
+                            <option value="" disabled selected>
+                                Select category
+                            </option>
+
+                            <option th:each="category : ${categories}"
+                                    th:value="${category}"
+                                    th:text="${category}">
+                                Category
+                            </option>
+
+                        </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                        Create merchant rule
+                    </button>
+
+                    </form>
+
+                    <hr>
+
+                    <h3>Saved rules</h3>
+
+                    <div th:if="${rules == null or #lists.isEmpty(rules)}">
+                        <p>No merchant rules created yet.</p>
+                    </div>
+
+                    <div th:unless="${rules == null or #lists.isEmpty(rules)}" class="table-responsive">
+
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Merchant</th>
+                                    <th>Category</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr th:each="rule : ${rules}">
+
+                                    <td th:text="${rule.normalizedMerchant}">
+                                        Merchant
+                                    </td>
+
+                                    <td th:text="${rule.category}">
+                                        Category
+                                    </td>
+
+                                    <td>
+                                        <form th:action="@{/categorization/rules/{id}/delete(id=${rule.id})}" method="post">
+
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                        Delete
+                                    </button>
+
+                                        </form>
+                                    </td>
+
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Navigation -->
+            <section class="page-actions">
+                <a th:href="@{/transactions}" class="btn btn-secondary">
+                View all transactions
+            </a>
+
+                <a th:href="@{/imports/new}" class="btn btn-secondary">
+                Import statement
+            </a>
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

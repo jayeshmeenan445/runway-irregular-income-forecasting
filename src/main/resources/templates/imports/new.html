@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+<main>
+    <section class="page-heading"><div><p class="eyebrow">IMPORT PIPELINE · STEP 1</p><h1>Choose a statement</h1><p class="muted">Upload a CSV or a PDF containing selectable text. Files are processed locally by this application.</p></div></section>
+    <div th:if="${error}" class="notice notice-error" th:text="${error}">Import error</div>
+    <div th:if="${param.expired}" class="notice notice-error">Your preview expired. Please choose the file again.</div>
+    <section class="panel import-panel">
+        <form th:action="@{/imports/preview}" method="post" enctype="multipart/form-data" class="form-stack">
+            <label>Account<select name="accountId" required><option value="">Choose an account</option><option th:each="account : ${accounts}" th:value="${account.id}" th:text="${account.name + ' · ' + account.currencyCode}">Account</option></select></label>
+            <label>Statement file<input type="file" name="file" accept=".csv,.pdf,text/csv,application/pdf" required></label>
+            <p class="muted small">Maximum file size: 5 MB. CSV files and text-based PDFs are supported. Scanned PDFs are not supported.</p>
+            <div class="form-actions"><button class="button button-primary" type="submit">Preview columns</button><a th:href="@{/imports/sample.csv}">Download synthetic sample CSV</a></div>
+        </form>
+    </section>
+    <p class="muted small">Never upload passwords, PINs, card security codes, or other credentials. Use a statement with sensitive identifiers removed where possible.</p>
+</main>
+</html>

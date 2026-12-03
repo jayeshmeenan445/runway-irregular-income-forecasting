@@ -1,0 +1,320 @@
+TRAIN|restaurant payment|Food & Dining
+TRAIN|restaurant purchase|Food & Dining
+TRAIN|restaurant transaction|Food & Dining
+TRAIN|restaurant bill|Food & Dining
+TEST|restaurant charge|Food & Dining
+TRAIN|cafe payment|Food & Dining
+TRAIN|cafe purchase|Food & Dining
+TRAIN|cafe transaction|Food & Dining
+TRAIN|cafe bill|Food & Dining
+TEST|cafe charge|Food & Dining
+TRAIN|swiggy payment|Food & Dining
+TRAIN|swiggy purchase|Food & Dining
+TRAIN|swiggy transaction|Food & Dining
+TRAIN|swiggy bill|Food & Dining
+TEST|swiggy charge|Food & Dining
+TRAIN|zomato payment|Food & Dining
+TRAIN|zomato purchase|Food & Dining
+TRAIN|zomato transaction|Food & Dining
+TRAIN|zomato bill|Food & Dining
+TEST|zomato charge|Food & Dining
+TRAIN|supermarket payment|Groceries
+TRAIN|supermarket purchase|Groceries
+TRAIN|supermarket transaction|Groceries
+TRAIN|supermarket bill|Groceries
+TEST|supermarket charge|Groceries
+TRAIN|grocery payment|Groceries
+TRAIN|grocery purchase|Groceries
+TRAIN|grocery transaction|Groceries
+TRAIN|grocery bill|Groceries
+TEST|grocery charge|Groceries
+TRAIN|vegetables payment|Groceries
+TRAIN|vegetables purchase|Groceries
+TRAIN|vegetables transaction|Groceries
+TRAIN|vegetables bill|Groceries
+TEST|vegetables charge|Groceries
+TRAIN|milk payment|Groceries
+TRAIN|milk purchase|Groceries
+TRAIN|milk transaction|Groceries
+TRAIN|milk bill|Groceries
+TEST|milk charge|Groceries
+TRAIN|uber payment|Transport
+TRAIN|uber purchase|Transport
+TRAIN|uber transaction|Transport
+TRAIN|uber bill|Transport
+TEST|uber charge|Transport
+TRAIN|ola payment|Transport
+TRAIN|ola purchase|Transport
+TRAIN|ola transaction|Transport
+TRAIN|ola bill|Transport
+TEST|ola charge|Transport
+TRAIN|metro payment|Transport
+TRAIN|metro purchase|Transport
+TRAIN|metro transaction|Transport
+TRAIN|metro bill|Transport
+TEST|metro charge|Transport
+TRAIN|fuel station payment|Transport
+TRAIN|fuel station purchase|Transport
+TRAIN|fuel station transaction|Transport
+TRAIN|fuel station bill|Transport
+TEST|fuel station charge|Transport
+TRAIN|amazon payment|Shopping
+TRAIN|amazon purchase|Shopping
+TRAIN|amazon transaction|Shopping
+TRAIN|amazon bill|Shopping
+TEST|amazon charge|Shopping
+TRAIN|flipkart payment|Shopping
+TRAIN|flipkart purchase|Shopping
+TRAIN|flipkart transaction|Shopping
+TRAIN|flipkart bill|Shopping
+TEST|flipkart charge|Shopping
+TRAIN|clothing store payment|Shopping
+TRAIN|clothing store purchase|Shopping
+TRAIN|clothing store transaction|Shopping
+TRAIN|clothing store bill|Shopping
+TEST|clothing store charge|Shopping
+TRAIN|electronics store payment|Shopping
+TRAIN|electronics store purchase|Shopping
+TRAIN|electronics store transaction|Shopping
+TRAIN|electronics store bill|Shopping
+TEST|electronics store charge|Shopping
+TRAIN|electricity payment|Bills & Utilities
+TRAIN|electricity purchase|Bills & Utilities
+TRAIN|electricity transaction|Bills & Utilities
+TRAIN|electricity bill|Bills & Utilities
+TEST|electricity charge|Bills & Utilities
+TRAIN|water bill payment|Bills & Utilities
+TRAIN|water bill purchase|Bills & Utilities
+TRAIN|water bill transaction|Bills & Utilities
+TRAIN|water bill bill|Bills & Utilities
+TEST|water bill charge|Bills & Utilities
+TRAIN|internet payment|Bills & Utilities
+TRAIN|internet purchase|Bills & Utilities
+TRAIN|internet transaction|Bills & Utilities
+TRAIN|internet bill|Bills & Utilities
+TEST|internet charge|Bills & Utilities
+TRAIN|mobile recharge payment|Bills & Utilities
+TRAIN|mobile recharge purchase|Bills & Utilities
+TRAIN|mobile recharge transaction|Bills & Utilities
+TRAIN|mobile recharge bill|Bills & Utilities
+TEST|mobile recharge charge|Bills & Utilities
+TRAIN|house rent payment|Housing
+TRAIN|house rent purchase|Housing
+TRAIN|house rent transaction|Housing
+TRAIN|house rent bill|Housing
+TEST|house rent charge|Housing
+TRAIN|landlord payment|Housing
+TRAIN|landlord purchase|Housing
+TRAIN|landlord transaction|Housing
+TRAIN|landlord bill|Housing
+TEST|landlord charge|Housing
+TRAIN|apartment rent payment|Housing
+TRAIN|apartment rent purchase|Housing
+TRAIN|apartment rent transaction|Housing
+TRAIN|apartment rent bill|Housing
+TEST|apartment rent charge|Housing
+TRAIN|property maintenance payment|Housing
+TRAIN|property maintenance purchase|Housing
+TRAIN|property maintenance transaction|Housing
+TRAIN|property maintenance bill|Housing
+TEST|property maintenance charge|Housing
+TRAIN|pharmacy payment|Healthcare
+TRAIN|pharmacy purchase|Healthcare
+TRAIN|pharmacy transaction|Healthcare
+TRAIN|pharmacy bill|Healthcare
+TEST|pharmacy charge|Healthcare
+TRAIN|hospital payment|Healthcare
+TRAIN|hospital purchase|Healthcare
+TRAIN|hospital transaction|Healthcare
+TRAIN|hospital bill|Healthcare
+TEST|hospital charge|Healthcare
+TRAIN|medical clinic payment|Healthcare
+TRAIN|medical clinic purchase|Healthcare
+TRAIN|medical clinic transaction|Healthcare
+TRAIN|medical clinic bill|Healthcare
+TEST|medical clinic charge|Healthcare
+TRAIN|doctor consultation payment|Healthcare
+TRAIN|doctor consultation purchase|Healthcare
+TRAIN|doctor consultation transaction|Healthcare
+TRAIN|doctor consultation bill|Healthcare
+TEST|doctor consultation charge|Healthcare
+TRAIN|university tuition payment|Education
+TRAIN|university tuition purchase|Education
+TRAIN|university tuition transaction|Education
+TRAIN|university tuition bill|Education
+TEST|university tuition charge|Education
+TRAIN|school fees payment|Education
+TRAIN|school fees purchase|Education
+TRAIN|school fees transaction|Education
+TRAIN|school fees bill|Education
+TEST|school fees charge|Education
+TRAIN|online course payment|Education
+TRAIN|online course purchase|Education
+TRAIN|online course transaction|Education
+TRAIN|online course bill|Education
+TEST|online course charge|Education
+TRAIN|education books payment|Education
+TRAIN|education books purchase|Education
+TRAIN|education books transaction|Education
+TRAIN|education books bill|Education
+TEST|education books charge|Education
+TRAIN|cinema payment|Entertainment
+TRAIN|cinema purchase|Entertainment
+TRAIN|cinema transaction|Entertainment
+TRAIN|cinema bill|Entertainment
+TEST|cinema charge|Entertainment
+TRAIN|movie tickets payment|Entertainment
+TRAIN|movie tickets purchase|Entertainment
+TRAIN|movie tickets transaction|Entertainment
+TRAIN|movie tickets bill|Entertainment
+TEST|movie tickets charge|Entertainment
+TRAIN|concert payment|Entertainment
+TRAIN|concert purchase|Entertainment
+TRAIN|concert transaction|Entertainment
+TRAIN|concert bill|Entertainment
+TEST|concert charge|Entertainment
+TRAIN|video game payment|Entertainment
+TRAIN|video game purchase|Entertainment
+TRAIN|video game transaction|Entertainment
+TRAIN|video game bill|Entertainment
+TEST|video game charge|Entertainment
+TRAIN|flight booking payment|Travel
+TRAIN|flight booking purchase|Travel
+TRAIN|flight booking transaction|Travel
+TRAIN|flight booking bill|Travel
+TEST|flight booking charge|Travel
+TRAIN|hotel booking payment|Travel
+TRAIN|hotel booking purchase|Travel
+TRAIN|hotel booking transaction|Travel
+TRAIN|hotel booking bill|Travel
+TEST|hotel booking charge|Travel
+TRAIN|train ticket payment|Travel
+TRAIN|train ticket purchase|Travel
+TRAIN|train ticket transaction|Travel
+TRAIN|train ticket bill|Travel
+TEST|train ticket charge|Travel
+TRAIN|holiday travel payment|Travel
+TRAIN|holiday travel purchase|Travel
+TRAIN|holiday travel transaction|Travel
+TRAIN|holiday travel bill|Travel
+TEST|holiday travel charge|Travel
+TRAIN|salon payment|Personal Care
+TRAIN|salon purchase|Personal Care
+TRAIN|salon transaction|Personal Care
+TRAIN|salon bill|Personal Care
+TEST|salon charge|Personal Care
+TRAIN|barber payment|Personal Care
+TRAIN|barber purchase|Personal Care
+TRAIN|barber transaction|Personal Care
+TRAIN|barber bill|Personal Care
+TEST|barber charge|Personal Care
+TRAIN|beauty service payment|Personal Care
+TRAIN|beauty service purchase|Personal Care
+TRAIN|beauty service transaction|Personal Care
+TRAIN|beauty service bill|Personal Care
+TEST|beauty service charge|Personal Care
+TRAIN|spa payment|Personal Care
+TRAIN|spa purchase|Personal Care
+TRAIN|spa transaction|Personal Care
+TRAIN|spa bill|Personal Care
+TEST|spa charge|Personal Care
+TRAIN|netflix subscription payment|Subscriptions
+TRAIN|netflix subscription purchase|Subscriptions
+TRAIN|netflix subscription transaction|Subscriptions
+TRAIN|netflix subscription bill|Subscriptions
+TEST|netflix subscription charge|Subscriptions
+TRAIN|spotify subscription payment|Subscriptions
+TRAIN|spotify subscription purchase|Subscriptions
+TRAIN|spotify subscription transaction|Subscriptions
+TRAIN|spotify subscription bill|Subscriptions
+TEST|spotify subscription charge|Subscriptions
+TRAIN|monthly membership payment|Subscriptions
+TRAIN|monthly membership purchase|Subscriptions
+TRAIN|monthly membership transaction|Subscriptions
+TRAIN|monthly membership bill|Subscriptions
+TEST|monthly membership charge|Subscriptions
+TRAIN|software subscription payment|Subscriptions
+TRAIN|software subscription purchase|Subscriptions
+TRAIN|software subscription transaction|Subscriptions
+TRAIN|software subscription bill|Subscriptions
+TEST|software subscription charge|Subscriptions
+TRAIN|monthly salary payment|Income
+TRAIN|monthly salary purchase|Income
+TRAIN|monthly salary transaction|Income
+TRAIN|monthly salary bill|Income
+TEST|monthly salary charge|Income
+TRAIN|freelance income payment|Income
+TRAIN|freelance income purchase|Income
+TRAIN|freelance income transaction|Income
+TRAIN|freelance income bill|Income
+TEST|freelance income charge|Income
+TRAIN|client payment payment|Income
+TRAIN|client payment purchase|Income
+TRAIN|client payment transaction|Income
+TRAIN|client payment bill|Income
+TEST|client payment charge|Income
+TRAIN|invoice received payment|Income
+TRAIN|invoice received purchase|Income
+TRAIN|invoice received transaction|Income
+TRAIN|invoice received bill|Income
+TEST|invoice received charge|Income
+TRAIN|bank transfer payment|Transfers
+TRAIN|bank transfer purchase|Transfers
+TRAIN|bank transfer transaction|Transfers
+TRAIN|bank transfer bill|Transfers
+TEST|bank transfer charge|Transfers
+TRAIN|upi transfer payment|Transfers
+TRAIN|upi transfer purchase|Transfers
+TRAIN|upi transfer transaction|Transfers
+TRAIN|upi transfer bill|Transfers
+TEST|upi transfer charge|Transfers
+TRAIN|wallet transfer payment|Transfers
+TRAIN|wallet transfer purchase|Transfers
+TRAIN|wallet transfer transaction|Transfers
+TRAIN|wallet transfer bill|Transfers
+TEST|wallet transfer charge|Transfers
+TRAIN|account transfer payment|Transfers
+TRAIN|account transfer purchase|Transfers
+TRAIN|account transfer transaction|Transfers
+TRAIN|account transfer bill|Transfers
+TEST|account transfer charge|Transfers
+TRAIN|bank service fee payment|Fees & Charges
+TRAIN|bank service fee purchase|Fees & Charges
+TRAIN|bank service fee transaction|Fees & Charges
+TRAIN|bank service fee bill|Fees & Charges
+TEST|bank service fee charge|Fees & Charges
+TRAIN|atm withdrawal fee payment|Fees & Charges
+TRAIN|atm withdrawal fee purchase|Fees & Charges
+TRAIN|atm withdrawal fee transaction|Fees & Charges
+TRAIN|atm withdrawal fee bill|Fees & Charges
+TEST|atm withdrawal fee charge|Fees & Charges
+TRAIN|late payment fee payment|Fees & Charges
+TRAIN|late payment fee purchase|Fees & Charges
+TRAIN|late payment fee transaction|Fees & Charges
+TRAIN|late payment fee bill|Fees & Charges
+TEST|late payment fee charge|Fees & Charges
+TRAIN|overdraft fee payment|Fees & Charges
+TRAIN|overdraft fee purchase|Fees & Charges
+TRAIN|overdraft fee transaction|Fees & Charges
+TRAIN|overdraft fee bill|Fees & Charges
+TEST|overdraft fee charge|Fees & Charges
+TRAIN|miscellaneous expense payment|Other
+TRAIN|miscellaneous expense purchase|Other
+TRAIN|miscellaneous expense transaction|Other
+TRAIN|miscellaneous expense bill|Other
+TEST|miscellaneous expense charge|Other
+TRAIN|general expense payment|Other
+TRAIN|general expense purchase|Other
+TRAIN|general expense transaction|Other
+TRAIN|general expense bill|Other
+TEST|general expense charge|Other
+TRAIN|one time expense payment|Other
+TRAIN|one time expense purchase|Other
+TRAIN|one time expense transaction|Other
+TRAIN|one time expense bill|Other
+TEST|one time expense charge|Other
+TRAIN|unclassified payment payment|Other
+TRAIN|unclassified payment purchase|Other
+TRAIN|unclassified payment transaction|Other
+TRAIN|unclassified payment bill|Other
+TEST|unclassified payment charge|Other

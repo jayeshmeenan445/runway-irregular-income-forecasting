@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+<main>
+    <section class="page-heading"><div><p class="eyebrow">IMPORT PIPELINE · STEP 2</p><h1>Map your columns</h1><p class="muted">Check the sample rows, then tell Runway which columns contain each field.</p></div></section>
+    <div th:if="${error}" class="notice notice-error" th:text="${error}">Mapping error</div>
+    <section class="panel preview-panel">
+        <h2>Sample rows</h2>
+        <div class="table-wrapper"><table class="data-table"><thead><tr><th th:each="header : ${headers}" th:text="${header}">Column</th></tr></thead><tbody><tr th:each="row : ${sampleRows}"><td th:each="cell : ${row}" th:text="${cell}">Value</td></tr></tbody></table></div>
+    </section>
+    <section class="panel import-panel">
+        <form th:action="@{/imports/commit}" th:object="${mapping}" method="post" class="form-stack">
+            <input type="hidden" th:field="*{accountId}">
+            <label>Date column<select th:field="*{dateColumn}" required><option value="">Choose column</option><option th:each="header : ${headers}" th:value="${header}" th:text="${header}">Date</option></select></label>
+            <label>Date format<select th:field="*{dateFormat}" required><option value="yyyy-MM-dd">yyyy-MM-dd (2026-12-02)</option><option value="dd/MM/yyyy">dd/MM/yyyy (02/12/2026)</option><option value="dd-MM-yyyy">dd-MM-yyyy (02-12-2026)</option><option value="MM/dd/yyyy">MM/dd/yyyy (12/02/2026)</option><option value="d/M/yyyy">d/M/yyyy (2/12/2026)</option></select></label>
+            <label>Description column<select th:field="*{descriptionColumn}" required><option value="">Choose column</option><option th:each="header : ${headers}" th:value="${header}" th:text="${header}">Description</option></select></label>
+            <p class="muted">Choose one signed amount column, or choose both debit and credit columns.</p>
+            <label>Signed amount column<select th:field="*{amountColumn}"><option value="">Not used</option><option th:each="header : ${headers}" th:value="${header}" th:text="${header}">Amount</option></select></label>
+            <div class="form-grid"><label>Debit column<select th:field="*{debitColumn}"><option value="">Not used</option><option th:each="header : ${headers}" th:value="${header}" th:text="${header}">Debit</option></select></label><label>Credit column<select th:field="*{creditColumn}"><option value="">Not used</option><option th:each="header : ${headers}" th:value="${header}" th:text="${header}">Credit</option></select></label></div>
+            <label>Balance column (optional)<select th:field="*{balanceColumn}"><option value="">Not used</option><option th:each="header : ${headers}" th:value="${header}" th:text="${header}">Balance</option></select></label>
+            <label class="checkbox-label"><input type="checkbox" th:field="*{saveMapping}"> Save this column mapping for future imports</label>
+            <label>Mapping name (if saving)<input type="text" th:field="*{mappingName}" maxlength="100" placeholder="e.g. My bank CSV"></label>
+            <div class="form-actions"><button class="button button-primary" type="submit">Import transactions</button><a th:href="@{/imports/new}">Start over</a></div>
+        </form>
+    </section>
+</main>
+</html>

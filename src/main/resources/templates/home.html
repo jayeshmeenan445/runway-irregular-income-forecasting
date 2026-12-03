@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+
+<main>
+
+    <section class="page-heading">
+
+        <div>
+            <p class="eyebrow">YOUR FINANCIAL OVERVIEW</p>
+
+            <h1>Good to see you.</h1>
+
+            <p class="muted">
+                Understand what you have, what is coming, and what you can spend.
+            </p>
+        </div>
+
+        <a th:href="@{/accounts}" class="button button-secondary">
+            Manage accounts
+        </a>
+
+    </section>
+
+    <section class="dashboard-grid">
+
+        <article class="panel safe-panel">
+
+            <p class="muted">
+                Safe to spend
+            </p>
+
+            <h2 class="empty-amount">
+                Not calculated yet
+            </h2>
+
+            <p class="muted">
+                Import transactions to calculate your available spending amount.
+            </p>
+
+            <div class="calculation">
+                Balance − Bills − Tax − Buffer
+            </div>
+
+        </article>
+
+        <article class="panel">
+
+            <div class="panel-heading">
+                <h2>Upcoming bills</h2>
+                <span class="muted">Next 30 days</span>
+            </div>
+
+            <div class="empty-state">
+                <p>No recurring bills detected yet.</p>
+            </div>
+
+        </article>
+
+        <article class="panel forecast-panel">
+
+            <div class="panel-heading">
+                <h2>Balance forecast</h2>
+
+                <span class="muted">
+                    Likely range · P10–P90
+                </span>
+            </div>
+
+            <div class="chart-placeholder" role="img" aria-label="Forecast chart will appear after transaction history is imported">
+
+                <span>Forecast will appear here</span>
+
+            </div>
+
+            <div class="chart-legend">
+                <span>Expected balance</span>
+                <span>Likely range</span>
+                <span>Zero balance</span>
+            </div>
+
+        </article>
+
+        <article class="panel">
+
+            <div class="panel-heading">
+                <h2>Income reliability</h2>
+            </div>
+
+            <div class="empty-state">
+                <p>
+                    Your income patterns will appear after transactions are analyzed.
+                </p>
+            </div>
+
+        </article>
+
+    </section>
+
+    <section class="panel onboarding-panel">
+
+        <p class="eyebrow">GET STARTED</p>
+
+        <h2>Build your financial picture.</h2>
+
+        <p class="muted">
+            Create an account, add a financial account, and import your statement.
+        </p>
+
+        <a th:href="@{/accounts/new}" class="button button-primary">
+            Add your first account
+        </a>
+
+    </section>
+
+</main>
+
+</html>

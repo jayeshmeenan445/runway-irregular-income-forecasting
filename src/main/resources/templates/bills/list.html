@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+
+<main class="page-container">
+
+    <header class="page-heading">
+        <div>
+            <span class="eyebrow">PAYMENT MANAGEMENT</span>
+            <h1>Recurring Bills</h1>
+            <p class="muted">
+                Identify regular payments and estimate when your next bills are due.
+            </p>
+        </div>
+
+        <a th:href="@{/dashboard}" class="button button-secondary">
+            Back to Dashboard
+        </a>
+    </header>
+
+    <section class="panel import-panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Detect recurring payments</h2>
+                <p class="muted small">
+                    Select an account to analyse its transaction history.
+                </p>
+            </div>
+        </div>
+
+        <form th:action="@{/bills/detect}" method="post" class="form-stack">
+
+            <label for="accountId">
+                Select account
+
+                <select id="accountId"
+                        name="accountId"
+                        required>
+                    <option value="">Choose an account</option>
+
+                    <option th:each="account : ${accounts}"
+                            th:value="${account.id}"
+                            th:text="${account.name + ' (' + account.currencyCode + ')'}"
+                            th:selected="${account.id.toString() == selectedAccountId}">
+                    </option>
+                </select>
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="button button-primary">
+                    Detect recurring bills
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section th:if="${message != null}" class="notice notice-success">
+        <p th:text="${message}"></p>
+    </section>
+
+    <section class="panel onboarding-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Detected recurring bills</h2>
+                <p class="muted small">
+                    Regular payments identified from your transaction history.
+                </p>
+            </div>
+        </div>
+
+        <div th:if="${bills == null or bills.isEmpty()}" class="empty-state">
+            <div>
+                <h3>No recurring bills detected</h3>
+                <p>
+                    Select an account and run detection. At least three sufficiently regular payments are needed.
+                </p>
+            </div>
+        </div>
+
+        <div th:unless="${bills == null or bills.isEmpty()}" class="table-wrapper">
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Merchant</th>
+                        <th>Category</th>
+                        <th>Frequency</th>
+                        <th class="numeric">Average amount</th>
+                        <th class="numeric">Variation</th>
+                        <th class="numeric">Payments</th>
+                        <th>Next due date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="bill : ${bills}">
+                        <td>
+                            <strong th:text="${bill.normalizedMerchant}">
+                                Merchant
+                            </strong>
+                        </td>
+
+                        <td th:text="${bill.category != null
+                            ? bill.category : 'Uncategorized'}">
+                            Category
+                        </td>
+
+                        <td th:text="${bill.intervalType}">
+                            MONTHLY
+                        </td>
+
+                        <td class="numeric">
+                            <span th:text="${#numbers.formatDecimal(
+                                T(java.math.BigDecimal).valueOf(
+                                    bill.meanAmountMinor, 2
+                                ), 1, 2
+                            )}">
+                                0.00
+                            </span>
+                        </td>
+
+                        <td class="numeric">
+                            <span th:text="${bill.amountTolerancePercent}">
+                                0.00
+                            </span>%
+                        </td>
+
+                        <td class="numeric" th:text="${bill.occurrences}">
+                            3
+                        </td>
+
+                        <td th:text="${bill.nextDueDate}">
+                            Date
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p class="muted small">
+                Amounts are displayed in the selected account's currency.
+            </p>
+        </div>
+    </section>
+
+</main>
+
+</html>

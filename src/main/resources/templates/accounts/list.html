@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+
+<main>
+
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">YOUR FINANCIAL ACCOUNTS</p>
+            <h1>Your accounts</h1>
+            <p class="muted">
+                Keep your financial accounts organized in one private workspace.
+            </p>
+        </div>
+
+        <a th:href="@{/accounts/new}" class="button button-primary">
+            Add account
+        </a>
+    </section>
+
+    <div th:if="${param.created}" class="notice notice-success">
+        Your account was created successfully.
+    </div>
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <h2>Active accounts</h2>
+            <span class="muted" th:text="${accounts.size()} + ' accounts'">
+                0 accounts
+            </span>
+        </div>
+
+        <div th:if="${accounts.isEmpty()}" class="empty-state">
+            <div>
+                <h2>No accounts added yet</h2>
+                <p>
+                    Add your bank account, savings account, or another financial account to get started.
+                </p>
+                <a th:href="@{/accounts/new}" class="button button-primary">
+                    Create your first account
+                </a>
+            </div>
+        </div>
+
+        <div th:unless="${accounts.isEmpty()}" class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th>Currency</th>
+                        <th>Opening balance</th>
+                        <th>Opening date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="account : ${accounts}">
+                        <td th:text="${account.name}">Main account</td>
+                        <td th:text="${account.currencyCode}">INR</td>
+                        <td>
+                            <span th:text="${account.currencyCode + ' ' + account.openingBalance}">
+                                INR 0.00
+                            </span>
+                        </td>
+                        <td th:text="${account.openedOn}">2026-12-01</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <p class="muted small account-page-note">
+        Your accounts are private to your Runway user profile.
+    </p>
+
+</main>
+
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+
+<main>
+
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">TRANSACTION INTELLIGENCE</p>
+            <h1>Transaction categorization</h1>
+            <p class="muted">
+                Organize transactions, create merchant rules, and improve future predictions.
+            </p>
+        </div>
+
+        <a class="button button-secondary" th:href="@{/transactions}">
+            View transactions
+        </a>
+    </section>
+
+    <div th:if="${successMessage}" class="notice notice-success" th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}" class="notice notice-error" th:text="${errorMessage}">
+    </div>
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Automatic categorization</h2>
+                <p class="muted">
+                    Apply existing merchant rules and model predictions to uncategorized transactions.
+                </p>
+            </div>
+        </div>
+
+        <form th:action="@{/categorization/run}" method="post">
+
+            <button class="button button-primary" type="submit">
+                Categorize existing transactions
+            </button>
+
+        </form>
+
+        <p class="muted small">
+            Merchant rules are checked first. The Naive Bayes model is used when no rule matches and sufficient manual training examples are available.
+        </p>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Transactions</h2>
+                <p class="muted">
+                    Correct a category manually or save the merchant as a reusable rule.
+                </p>
+            </div>
+        </div>
+
+        <div th:if="${transactions.isEmpty()}" class="empty-state">
+
+            <div>
+                <h2>No transactions found</h2>
+                <p>Import a bank statement to start categorizing.</p>
+
+                <a class="button button-primary" th:href="@{/imports/new}">
+                    Import statement
+                </a>
+            </div>
+
+        </div>
+
+        <div th:unless="${transactions.isEmpty()}" class="table-wrapper">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Account</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="transaction : ${transactions}">
+
+                        <td th:text="${transaction.date}">
+                            2026-12-02
+                        </td>
+
+                        <td th:text="${transaction.description}">
+                            Merchant
+                        </td>
+
+                        <td th:text="${transaction.accountName}">
+                            Account
+                        </td>
+
+                        <td>
+
+                            <form class="form-stack" th:action="@{/categorization/transactions/{id}/category(id=${transaction.id})}" method="post">
+
+                                <select name="category" required>
+
+                                <option value="Uncategorized"
+                                        th:selected="${transaction.category == 'Uncategorized'}">
+                                    Uncategorized
+                                </option>
+
+                                <option th:each="category : ${categories}"
+                                        th:value="${category}"
+                                        th:text="${category}"
+                                        th:selected="${category == transaction.category}">
+                                </option>
+
+                            </select>
+
+                                <label class="checkbox-label">
+
+                                <input type="checkbox"
+                                       name="createRule"
+                                       value="true">
+
+                                Remember this merchant
+
+                            </label>
+
+                                <button class="button button-secondary" type="submit">
+                                Save
+                            </button>
+
+                            </form>
+
+                            <span class="muted small" th:text="${'Source: ' + transaction.categorySource}">
+                            Source: NONE
+                        </span>
+
+                        </td>
+
+                        <td class="numeric" th:text="${transaction.currencyCode + ' ' + transaction.amount}">
+                            INR 0.00
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Merchant rules</h2>
+                <p class="muted">
+                    A matching merchant is automatically assigned its configured category.
+                </p>
+            </div>
+        </div>
+
+        <form class="form-stack" th:action="@{/categorization/rules}" method="post">
+
+            <div class="form-grid">
+
+                <label>
+                    Merchant name
+
+                    <input type="text"
+                           name="merchant"
+                           placeholder="Example: Swiggy"
+                           maxlength="255"
+                           required>
+                </label>
+
+                <label>
+                    Category
+
+                    <select name="category" required>
+
+                        <option value="">Choose category</option>
+
+                        <option th:each="category : ${categories}"
+                                th:value="${category}"
+                                th:text="${category}">
+                        </option>
+
+                    </select>
+
+                </label>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button class="button button-primary" type="submit">
+                    Add merchant rule
+                </button>
+
+            </div>
+
+        </form>
+
+        <div th:if="${rules.isEmpty()}" class="empty-state">
+
+            <div>
+                <p>No merchant rules created yet.</p>
+            </div>
+
+        </div>
+
+        <div th:unless="${rules.isEmpty()}" class="table-wrapper">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Normalized merchant</th>
+                        <th>Category</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="rule : ${rules}">
+
+                        <td th:text="${rule.normalizedMerchant}">
+                            swiggy
+                        </td>
+
+                        <td th:text="${rule.category}">
+                            Food & Dining
+                        </td>
+
+                        <td>
+
+                            <form th:action="@{/categorization/rules/{id}/delete(id=${rule.id})}" method="post">
+
+                                <button class="button button-secondary" type="submit">
+                                Delete
+                            </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+</html>

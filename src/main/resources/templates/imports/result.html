@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+<main>
+    <section class="page-heading"><div><p class="eyebrow">IMPORT PIPELINE · COMPLETE</p><h1>Import results</h1><p class="muted">Here is what happened to the rows in your statement.</p></div></section>
+    <div th:if="${result.duplicateFile()}" class="notice notice-info">This exact file was already imported for the selected account. No additional transactions were created.</div>
+    <section class="panel"><div class="result-grid"><div><strong th:text="${result.totalRows()}">0</strong><span>Total rows</span></div><div><strong th:text="${result.importedRows()}">0</strong><span>Imported</span></div><div><strong th:text="${result.skippedRows()}">0</strong><span>Skipped as duplicates</span></div><div><strong th:text="${result.errorRows()}">0</strong><span>Rows needing correction</span></div></div>
+        <p class="muted small">Rows with invalid dates, descriptions, or amounts are counted as errors and are not added to the ledger.</p>
+        <div class="form-actions"><a class="button button-primary" th:href="@{/transactions}">View transactions</a><a th:href="@{/imports}">Import history</a><a th:href="@{/imports/new}">Import another file</a></div>
+    </section>
+</main>
+</html>

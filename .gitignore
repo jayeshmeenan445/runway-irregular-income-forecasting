@@ -1,0 +1,36 @@
+
+# Build output
+target/
+
+# Database files and test-generated data
+data/
+*.mv.db
+*.trace.db
+.jqwik-database
+
+# Logs
+*.log
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local backups
+pom.xml.backup
+
+# Temporary project inspection reports
+phase1-inspection.txt
+phase1-remaining-inspection.txt
+
+# GitHub modernization extension artifacts
+.github/modernize/

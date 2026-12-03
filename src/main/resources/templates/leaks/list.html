@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+
+<body>
+    <main class="page-container">
+
+        <header class="page-heading">
+            <div>
+                <span class="eyebrow">SPENDING INSIGHTS</span>
+                <h1>Leak Finder</h1>
+                <p class="muted">
+                    Identify bank fees, duplicate subscriptions, and subscription price increases.
+                </p>
+            </div>
+        </header>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Analyze an account</h2>
+            </div>
+
+            <form th:action="@{/leaks/analyze}" method="post" class="form-stack">
+
+                <div class="form-group">
+                    <label for="accountId">Select account</label>
+
+                    <select id="accountId" name="accountId" required>
+                    <option value="">Choose an account</option>
+
+                    <option th:each="account : ${accounts}"
+                            th:value="${account.id}"
+                            th:text="${account.name + ' (' + account.currencyCode + ')'}"
+                            th:selected="${account.id == selectedAccountId}">
+                    </option>
+                </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button button-primary">
+                    Analyze transactions
+                </button>
+                </div>
+            </form>
+        </section>
+
+        <section th:if="${message != null}" class="panel notice notice-success">
+            <p th:text="${message}"></p>
+        </section>
+
+        <section th:if="${analysis != null}">
+
+            <div class="panel">
+                <span class="eyebrow">ESTIMATED SAVINGS</span>
+                <h2>Potential annual savings</h2>
+
+                <p class="empty-amount">
+                    ₹<span th:text="${#numbers.formatDecimal(
+                    T(java.math.BigDecimal).valueOf(
+                        analysis.annualAvoidableAmountMinor, 2
+                    ), 1, 2
+                )}">0.00</span>
+                </p>
+
+                <p class="muted">
+                    Estimated annual avoidable amount from detected leaks.
+                </p>
+            </div>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <h2>Detected leaks</h2>
+                    <span class="muted small" th:text="${analysis.leaks.size() + ' detected'}">
+                    0 detected
+                </span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(analysis.leaks)}" class="empty-state">
+                    <p>No potential leaks were detected for this account.</p>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(analysis.leaks)}" class="table-wrapper">
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Merchant</th>
+                                <th>Detected date</th>
+                                <th class="numeric">Amount</th>
+                                <th class="numeric">Annualized amount</th>
+                                <th>Confidence</th>
+                                <th>Explanation</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="leak : ${analysis.leaks}">
+                                <td th:text="${leak.type}">BANK_FEE</td>
+                                <td th:text="${leak.merchant}">Merchant</td>
+                                <td th:text="${leak.detectedDate}">2026-11-27</td>
+
+                                <td class="numeric">
+                                    ₹<span th:text="${#numbers.formatDecimal(
+                                T(java.math.BigDecimal).valueOf(
+                                    leak.amountMinor, 2
+                                ), 1, 2
+                            )}">0.00</span>
+                                </td>
+
+                                <td class="numeric">
+                                    ₹<span th:text="${#numbers.formatDecimal(
+                                T(java.math.BigDecimal).valueOf(
+                                    leak.annualizedAvoidableAmountMinor, 2
+                                ), 1, 2
+                            )}">0.00</span>
+                                </td>
+
+                                <td th:text="${leak.confidence}">HIGH</td>
+                                <td th:text="${leak.explanation}">
+                                    Leak explanation
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+    </main>
+</body>
+
+</html>

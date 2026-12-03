@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+
+<main>
+
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">INCOME ANALYSIS</p>
+            <h1>Income streams</h1>
+            <p class="muted">
+                Understand your recurring income, payment patterns, and income reliability.
+            </p>
+        </div>
+    </section>
+
+    <div th:if="${successMessage}" class="notice notice-success" th:text="${successMessage}">
+        Income streams updated.
+    </div>
+
+    <div th:if="${errorMessage}" class="notice notice-error" th:text="${errorMessage}">
+        Something went wrong.
+    </div>
+
+    <!-- Account selection and analysis -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Analyze an account</h2>
+                <p class="muted small">
+                    Select an account to view or recompute its income streams.
+                </p>
+            </div>
+        </div>
+
+        <div th:if="${accounts.isEmpty()}" class="empty-state">
+            <div>
+                <h2>No active accounts</h2>
+                <p>
+                    Add an account and import transactions before analyzing your income.
+                </p>
+                <a th:href="@{/accounts/new}" class="button button-primary">
+                    Add account
+                </a>
+            </div>
+        </div>
+
+        <div th:unless="${accounts.isEmpty()}">
+
+            <form th:action="@{/income}" method="get" class="form-stack">
+
+                <div class="form-group">
+                    <label for="accountId">Financial account</label>
+
+                    <select id="accountId" name="accountId" required>
+                        <option th:each="account : ${accounts}"
+                                th:value="${account.id}"
+                                th:text="${account.name + ' · ' + account.currencyCode}"
+                                th:selected="${account.id == selectedAccountId}">
+                            Main account · INR
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="button button-secondary">
+                    View income streams
+                </button>
+
+            </form>
+
+            <form th:action="@{/income/recompute}" method="post" class="form-stack">
+
+                <input type="hidden" name="accountId" th:value="${selectedAccountId}">
+
+                <button type="submit" class="button button-primary">
+                    Recompute income streams
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- Income proposals -->
+
+    <section class="panel" th:if="${!accounts.isEmpty()}">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Income proposals</h2>
+                <p class="muted small">
+                    Review possible income sources before adding them to your confirmed streams.
+                </p>
+            </div>
+
+            <span class="muted" th:text="${#lists.size(incomeProposals.?[status == 'PENDING'])}
+                           + ' pending'">
+                0 pending
+            </span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(incomeProposals.?[status == 'PENDING'])}" class="empty-state">
+
+            <div>
+                <h2>No pending proposals</h2>
+                <p>
+                    Recompute income analysis after importing transactions. Potential income sources will appear here for your review.
+                </p>
+            </div>
+
+        </div>
+
+        <div th:unless="${#lists.isEmpty(incomeProposals.?[status == 'PENDING'])}" class="table-wrapper">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Possible income source</th>
+                        <th>Matching confidence</th>
+                        <th>Matching reason</th>
+                        <th>Frequency</th>
+                        <th>Average amount</th>
+                        <th>Reliability</th>
+                        <th>Payments</th>
+                        <th>Expected next payment</th>
+                        <th>Review</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="proposal : ${incomeProposals}" th:if="${proposal.status == 'PENDING'}">
+
+                        <td>
+                            <strong th:text="${proposal.normalizedPayer}">
+                                Project A
+                            </strong>
+                        </td>
+
+                        <td>
+                            <strong th:text="${proposal.confidenceScore} + '/100'">
+                                90/100
+                            </strong>
+                            <p class="muted small">
+                                Heuristic matching score
+                            </p>
+                        </td>
+
+                        <td>
+                            <span th:text="${proposal.matchReason}">
+                                Shared project identifier
+                            </span>
+                        </td>
+
+                        <td>
+                            <span th:text="${proposal.cadenceDays} + ' days'">
+                                30 days
+                            </span>
+                        </td>
+
+                        <td>
+                            <span th:text="${proposal.meanAmountMinor}">
+                                0
+                            </span>
+                            <span class="muted small">minor units</span>
+                        </td>
+
+                        <td>
+                            <strong th:text="${proposal.reliabilityScore} + '/100'">
+                                80/100
+                            </strong>
+                        </td>
+
+                        <td th:text="${proposal.occurrences}">
+                            3
+                        </td>
+
+                        <td>
+                            <span th:if="${proposal.expectedNextDate != null}" th:text="${proposal.expectedNextDate}">
+                                2027-01-01
+                            </span>
+
+                            <span th:unless="${proposal.expectedNextDate != null}" class="muted">
+                                Not estimated
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="form-stack">
+
+                                <form th:action="@{/income/proposals/accept}" method="post">
+
+                                    <input type="hidden" name="accountId" th:value="${selectedAccountId}">
+
+                                    <input type="hidden" name="proposalId" th:value="${proposal.id}">
+
+                                    <button type="submit" class="button button-primary">
+                                        Accept
+                                    </button>
+
+                                </form>
+
+                                <form th:action="@{/income/proposals/reject}" method="post">
+
+                                    <input type="hidden" name="accountId" th:value="${selectedAccountId}">
+
+                                    <input type="hidden" name="proposalId" th:value="${proposal.id}">
+
+                                    <button type="submit" class="button button-secondary">
+                                        Reject
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Previously reviewed proposals -->
+
+        <div th:if="${!#lists.isEmpty(incomeProposals.?[status != 'PENDING'])}" class="form-stack">
+
+            <h3>Previously reviewed proposals</h3>
+
+            <div class="table-wrapper">
+
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Income source</th>
+                            <th>Matching confidence</th>
+                            <th>Matching reason</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="proposal : ${incomeProposals}" th:if="${proposal.status != 'PENDING'}">
+
+                            <td>
+                                <strong th:text="${proposal.normalizedPayer}">
+                                    Project A
+                                </strong>
+                            </td>
+
+                            <td th:text="${proposal.confidenceScore} + '/100'">
+                                90/100
+                            </td>
+
+                            <td th:text="${proposal.matchReason}">
+                                Shared project identifier
+                            </td>
+
+                            <td>
+                                <strong th:text="${proposal.status}">
+                                    ACCEPTED
+                                </strong>
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <p class="muted small">
+            Matching confidence is a heuristic score, not a probability. Review each proposal before accepting it.
+        </p>
+
+    </section>
+
+    <!-- Confirmed income streams -->
+
+    <section class="panel" th:if="${!accounts.isEmpty()}">
+
+        <div class="panel-heading">
+            <div>
+                <h2>Confirmed income</h2>
+                <p class="muted small">
+                    Income sources that have been accepted and saved.
+                </p>
+            </div>
+
+            <span class="muted" th:text="${incomeStreams.size()} + ' streams detected'">
+                0 streams detected
+            </span>
+        </div>
+
+        <div th:if="${incomeStreams.isEmpty()}" class="empty-state">
+
+            <div>
+                <h2>No confirmed income streams</h2>
+                <p>
+                    Review pending proposals above and accept the income sources that represent genuine recurring payments.
+                </p>
+            </div>
+
+        </div>
+
+        <div th:unless="${incomeStreams.isEmpty()}" class="table-wrapper">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Income source</th>
+                        <th>Frequency</th>
+                        <th>Average amount</th>
+                        <th>Reliability</th>
+                        <th>Payments</th>
+                        <th>Expected next payment</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="stream : ${incomeStreams}">
+
+                        <td>
+                            <strong th:text="${stream.normalizedPayer}">
+                                Example payer
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span th:text="${stream.cadenceDays} + ' days'">
+                                30 days
+                            </span>
+                        </td>
+
+                        <td>
+                            <span th:text="${stream.meanAmountMinor}">
+                                0
+                            </span>
+                            <span class="muted small">minor units</span>
+                        </td>
+
+                        <td>
+                            <strong th:text="${stream.reliabilityScore} + '/100'">
+                                80/100
+                            </strong>
+                        </td>
+
+                        <td th:text="${stream.occurrences}">
+                            3
+                        </td>
+
+                        <td>
+                            <span th:if="${stream.expectedNextDate != null}" th:text="${stream.expectedNextDate}">
+                                2027-01-01
+                            </span>
+
+                            <span th:unless="${stream.expectedNextDate != null}" class="muted">
+                                Not estimated
+                            </span>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <p class="muted small">
+        Income estimates are calculated from imported transaction history. Reliability scores are statistical estimates, not guarantees of future payments.
+    </p>
+
+</main>
+
+</html>

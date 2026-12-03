@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+
+<main>
+
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">ACCOUNT SECURITY</p>
+            <h1>Audit history</h1>
+            <p class="muted">
+                Review important actions performed in your Runway account.
+            </p>
+        </div>
+
+        <a th:href="@{/accounts}" class="button button-secondary">
+            Back to accounts
+        </a>
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <h2>Recent activity</h2>
+            <span class="muted" th:text="${events.size()} + ' events'">
+                0 events
+            </span>
+        </div>
+
+        <div th:if="${events.isEmpty()}" class="empty-state">
+            <div>
+                <h2>No activity recorded yet</h2>
+                <p>
+                    Important account and security events will appear here.
+                </p>
+            </div>
+        </div>
+
+        <div th:unless="${events.isEmpty()}" class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date and time (IST)</th>
+                        <th>Action</th>
+                        <th>Outcome</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="event : ${events}">
+                        <td th:text="${event.occurredAt}">
+                            02 Dec 2026, 01:12
+                        </td>
+
+                        <td th:text="${event.action}">
+                            ACCOUNT_CREATED
+                        </td>
+
+                        <td th:text="${event.outcome}">
+                            SUCCESS
+                        </td>
+
+                        <td>
+                            <span th:if="${event.details != null}" th:text="${event.details}">
+                                Account created
+                            </span>
+
+                            <span th:if="${event.details == null}" class="muted">
+                                —
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <p class="muted small">
+        Times are displayed in Indian Standard Time (IST). Only the latest 100 events for your account are displayed.
+    </p>
+
+</main>
+
+</html>

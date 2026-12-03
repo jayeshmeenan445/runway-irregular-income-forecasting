@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+
+<main>
+
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">ACCOUNT SETUP</p>
+            <h1>Add a financial account</h1>
+            <p class="muted">
+                Enter the account details and its opening balance.
+            </p>
+        </div>
+
+        <a th:href="@{/accounts}" class="button button-secondary">
+            Back to accounts
+        </a>
+    </section>
+
+    <section class="panel account-form-panel">
+
+        <form th:action="@{/accounts}" th:object="${accountForm}" method="post" class="form-stack">
+
+            <div th:if="${#fields.hasGlobalErrors()}" class="notice notice-error">
+                <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">
+                    Please check the account details.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Account name</label>
+                <input id="name" type="text" th:field="*{name}" maxlength="100" placeholder="For example, Main Bank Account" required>
+
+                <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+                    Account name error
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="currencyCode">Currency code</label>
+                <input id="currencyCode" type="text" th:field="*{currencyCode}" maxlength="3" placeholder="INR" autocomplete="off" required>
+
+                <p class="muted small">
+                    Enter a supported three-letter ISO code, such as INR, USD or EUR.
+                </p>
+
+                <p class="field-error" th:if="${#fields.hasErrors('currencyCode')}" th:errors="*{currencyCode}">
+                    Currency error
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="openingBalance">Opening balance</label>
+                <input id="openingBalance" type="text" inputmode="decimal" th:field="*{openingBalance}" placeholder="0.00" maxlength="20" required>
+                <p class="muted small">
+                    Enter the balance in the selected currency.
+                </p>
+
+                <p class="field-error" th:if="${#fields.hasErrors('openingBalance')}" th:errors="*{openingBalance}">
+                    Balance error
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="openedOn">Opening date</label>
+                <input id="openedOn" type="date" th:field="*{openedOn}" required>
+
+                <p class="field-error" th:if="${#fields.hasErrors('openedOn')}" th:errors="*{openedOn}">
+                    Date error
+                </p>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="button button-primary">
+                    Save account
+                </button>
+
+                <a th:href="@{/accounts}" class="button button-secondary">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</html>

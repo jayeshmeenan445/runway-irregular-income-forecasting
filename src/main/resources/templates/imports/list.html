@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+<main>
+    <section class="page-heading">
+        <div><p class="eyebrow">STATEMENT INGESTION</p><h1>Statement imports</h1><p class="muted">Review files you've processed and their import results.</p></div>
+        <a class="button button-primary" th:href="@{/imports/new}">Import statement</a>
+    </section>
+    <section class="panel">
+        <div th:if="${imports.isEmpty()}" class="empty-state"><div><h2>No statements imported</h2><p>Start with a CSV statement or a text-based PDF.</p><a class="button button-primary" th:href="@{/imports/new}">Choose a statement</a></div></div>
+        <div th:unless="${imports.isEmpty()}" class="table-wrapper">
+            <table class="data-table"><thead><tr><th>File</th><th>Account</th><th>Status</th><th>Rows</th><th>Imported</th><th>Skipped</th><th>Errors</th><th>Imported on</th></tr></thead>
+                <tbody><tr th:each="item : ${imports}"><td th:text="${item.original_filename}">statement.csv</td><td th:text="${item.account_name}">Account</td><td th:text="${item.import_status}">COMPLETED</td><td th:text="${item.total_rows}">0</td><td th:text="${item.imported_rows}">0</td><td th:text="${item.skipped_rows}">0</td><td th:text="${item.error_rows}">0</td><td th:text="${item.created_at}">2026-12-02</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</html>

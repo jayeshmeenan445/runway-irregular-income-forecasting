@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="shell(content)">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F3EC">
+
+    <title th:text="${pageTitle ?: 'Runway'}">Runway</title>
+
+    <link rel="stylesheet" th:href="@{/css/runway.css}">
+
+
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+
+            <a class="brand" th:href="@{/}">Runway</a>
+
+            <nav class="navigation" aria-label="Main navigation">
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/accounts}">Accounts</a>
+                <a th:href="@{/transactions}">Transactions</a>
+                <a th:href="@{/categorization}">Categorize</a>
+                <a th:href="@{/imports}">Imports</a>
+                <a th:href="@{/income}">Income</a>
+                <a th:href="@{/bills}">Bills</a>
+                <a th:href="@{/forecast}">Forecast</a>
+                <a th:href="@{/scenarios}">What-if</a>
+                <a th:href="@{/leaks}">Leaks</a>
+                <a th:href="@{/reports}">Reports</a>
+            </nav>
+
+            <div class="topbar-actions">
+                <span class="muted small">
+                    Private financial workspace
+                </span>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="page-container" th:replace="${content}">
+        <p>Runway application</p>
+    </main>
+
+    <footer class="footer">
+        <p>Runway · Your money, with more clarity.</p>
+        <p>Local-first financial planning.</p>
+    </footer>
+
+</body>
+
+</html>

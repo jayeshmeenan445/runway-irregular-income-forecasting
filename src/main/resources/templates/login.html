@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Login · Runway</title>
+
+    <link rel="stylesheet" th:href="@{/css/runway.css}">
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <a class="brand auth-brand" th:href="@{/}">
+            Runway
+        </a>
+
+            <p class="eyebrow">
+                CASH-FLOW INTELLIGENCE
+            </p>
+
+            <h1>Welcome back.</h1>
+
+            <p class="muted">
+                Understand your money. Plan for what's coming.
+            </p>
+
+            <div th:if="${param.error}" class="notice notice-error">
+                Invalid email or password. Please try again.
+            </div>
+
+            <div th:if="${param.logout}" class="notice">
+                You have been logged out.
+            </div>
+
+            <div th:if="${param.registered}" class="notice">
+                Your account has been created. You can now sign in.
+            </div>
+
+            <form th:action="@{/login}" method="post" class="form-stack">
+
+                <div class="form-group">
+
+                    <label for="username">
+                    Email address
+                </label>
+
+                    <input id="username" name="username" type="email" autocomplete="username" required placeholder="you@example.com">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">
+                    Password
+                </label>
+
+                    <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+
+                </div>
+
+                <button type="submit" class="button button-primary button-full">
+                Sign in
+            </button>
+
+            </form>
+
+            <p class="auth-note">
+                New to Runway?
+                <a th:href="@{/register}">Create an account</a>
+            </p>
+
+            <p class="auth-note">
+                Your financial information stays on your device.
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
