@@ -16,6 +16,8 @@ public class NaiveBayesCategorizer {
 
     private static final int MINIMUM_TRAINING_EXAMPLES = 4;
 
+    private static final double MINIMUM_CONFIDENCE_MARGIN = 0.15;
+
     private final MerchantNormalizer normalizer;
 
     private volatile Model bundledModel;
@@ -174,6 +176,15 @@ public class NaiveBayesCategorizer {
             return Optional.empty();
         }
 
+        // Avoid predictions based only on category priors and
+        // smoothing when the input has no words known to the model.
+        boolean containsKnownToken = inputTokens.stream()
+                .anyMatch(model.vocabulary()::contains);
+
+        if (!containsKnownToken) {
+            return Optional.empty();
+        }
+
         int vocabularySize = Math.max(
                 1,
                 model.vocabulary().size()
@@ -228,6 +239,32 @@ public class NaiveBayesCategorizer {
 
         // Avoid arbitrary predictions when the result is tied.
         if (Math.abs(bestScore - secondScore) < 0.0000001) {
+            return Optional.empty();
+        }
+
+        // Convert log scores into normalized probabilities.
+        // Subtracting the best score helps prevent overflow.
+        double totalProbability = 0.0;
+
+        for (Map.Entry<String, Double> entry : ranked) {
+            totalProbability += Math.exp(
+                    entry.getValue() - bestScore
+            );
+        }
+
+        double bestProbability = 1.0 / totalProbability;
+
+        double secondProbability =
+                Math.exp(secondScore - bestScore)
+                        / totalProbability;
+
+        double confidenceMargin =
+                bestProbability - secondProbability;
+
+        // Require a meaningful lead over the second-best category.
+        // Do not impose a fixed probability threshold because
+        // probability is distributed across multiple categories.
+        if (confidenceMargin < MINIMUM_CONFIDENCE_MARGIN) {
             return Optional.empty();
         }
 

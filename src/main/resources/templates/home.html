@@ -4,112 +4,243 @@
 <main>
 
     <section class="page-heading">
-
         <div>
             <p class="eyebrow">YOUR FINANCIAL OVERVIEW</p>
-
             <h1>Good to see you.</h1>
-
             <p class="muted">
-                Understand what you have, what is coming, and what you can spend.
+                Understand what you have, what is coming, and what you can safely spend.
             </p>
         </div>
 
         <a th:href="@{/accounts}" class="button button-secondary">
             Manage accounts
         </a>
+    </section>
+
+    <div th:if="${successMessage}" class="notice notice-success" th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}" class="notice notice-error" th:text="${errorMessage}">
+    </div>
+
+    <section class="panel" th:if="${!accounts.isEmpty()}">
+        <form method="get" th:action="@{/}">
+            <label for="accountId">Financial account</label>
+
+            <select id="accountId" name="accountId" onchange="this.form.submit()">
+                <option th:each="account : ${accounts}"
+                        th:value="${account.id}"
+                        th:text="${account.name + ' (' + account.currencyCode + ')'}"
+                        th:selected="${account.id == selectedAccountId}">
+                </option>
+            </select>
+        </form>
+    </section>
+
+    <!-- Cash-flow alerts -->
+    <section class="panel" th:if="${selectedAccount != null}">
+
+        <div class="panel-heading">
+            <h2>Cash-flow alerts</h2>
+            <span class="muted" th:text="${activeAlertCount + ' active'}">
+                0 active
+            </span>
+        </div>
+
+        <div th:if="${alertLoadError}" class="notice notice-info" th:text="${alertLoadError}">
+        </div>
+
+        <div th:if="${alerts != null and !alerts.isEmpty()}">
+
+            <article th:each="alert : ${alerts}" class="notice" th:classappend="${alert.severity() == 'CRITICAL'}
+                         ? ' notice-error' : ' notice-info'">
+
+                <div class="panel-heading">
+                    <strong th:text="${alert.title()}">
+                        Cash-flow warning
+                    </strong>
+
+                    <span th:text="${alert.severity()}">
+                        WARNING
+                    </span>
+                </div>
+
+                <p th:text="${alert.message()}">
+                    A shortfall may occur.
+                </p>
+
+                <p th:if="${alert.expectedDate() != null}">
+                    Expected date:
+                    <strong th:text="${alert.expectedDate()}"></strong>
+                </p>
+
+                <p>
+                    Estimated gap:
+                    <strong th:text="${alert.gapDisplay()}"></strong>
+                </p>
+
+                <div>
+                    <strong>Suggested actions</strong>
+                    <ol>
+                        <li th:each="action : ${alert.suggestedActions()}" th:text="${action}">
+                        </li>
+                    </ol>
+                </div>
+
+            </article>
+        </div>
+
+        <div class="empty-state" th:if="${alerts != null and alerts.isEmpty()
+                     and alertLoadError == null}">
+            <p>No active cash-flow shortfall alerts for this account.</p>
+        </div>
 
     </section>
 
-    <section class="dashboard-grid">
+    <section class="dashboard-grid" th:if="${selectedAccount != null}">
 
         <article class="panel safe-panel">
 
-            <p class="muted">
-                Safe to spend
-            </p>
+            <p class="muted">Safe to spend</p>
 
-            <h2 class="empty-amount">
-                Not calculated yet
+            <h2 th:if="${safeToSpend != null}" th:text="${safeToSpendDisplay}">
+                INR 0.00
+            </h2>
+
+            <h2 th:if="${safeToSpend == null}" class="empty-amount">
+                Not available yet
             </h2>
 
             <p class="muted">
-                Import transactions to calculate your available spending amount.
+                This is the amount remaining after upcoming bills, tax set-aside and your chosen buffer.
             </p>
 
-            <div class="calculation">
-                Balance − Bills − Tax − Buffer
-            </div>
-
-        </article>
-
-        <article class="panel">
-
-            <div class="panel-heading">
-                <h2>Upcoming bills</h2>
-                <span class="muted">Next 30 days</span>
-            </div>
-
-            <div class="empty-state">
-                <p>No recurring bills detected yet.</p>
-            </div>
-
-        </article>
-
-        <article class="panel forecast-panel">
-
-            <div class="panel-heading">
-                <h2>Balance forecast</h2>
-
-                <span class="muted">
-                    Likely range · P10–P90
-                </span>
-            </div>
-
-            <div class="chart-placeholder" role="img" aria-label="Forecast chart will appear after transaction history is imported">
-
-                <span>Forecast will appear here</span>
-
-            </div>
-
-            <div class="chart-legend">
-                <span>Expected balance</span>
-                <span>Likely range</span>
-                <span>Zero balance</span>
-            </div>
-
-        </article>
-
-        <article class="panel">
-
-            <div class="panel-heading">
-                <h2>Income reliability</h2>
-            </div>
-
-            <div class="empty-state">
+            <div th:if="${safeToSpend != null}" class="calculation">
                 <p>
-                    Your income patterns will appear after transactions are analyzed.
+                    Current balance:
+                    <strong th:text="${currentBalanceDisplay}"></strong>
+                </p>
+                <p>
+                    Bills due in next 30 days:
+                    <strong th:text="${billsDueDisplay}"></strong>
+                </p>
+                <p>
+                    Tax set-aside:
+                    <strong th:text="${taxDisplay}"></strong>
+                </p>
+                <p>
+                    Buffer:
+                    <strong th:text="${bufferDisplay}"></strong>
+                </p>
+                <p>
+                    <strong>Safe to spend:</strong>
+                    <strong th:text="${safeToSpendDisplay}"></strong>
                 </p>
             </div>
 
         </article>
 
+        <article class="panel">
+            <div class="panel-heading">
+                <h2>Upcoming bills</h2>
+                <span class="muted">Next 30 days</span>
+            </div>
+
+            <div th:if="${safeToSpend != null
+                         and !safeToSpend.upcomingBills().isEmpty()}" class="table-wrapper">
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Bill</th>
+                            <th>Due date</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="bill : ${safeToSpend.upcomingBills()}">
+                            <td th:text="${bill.merchant()}">Rent</td>
+                            <td th:text="${bill.dueDate()}">2026-12-10</td>
+                            <td th:text="${safeToSpend.currencyCode()
+                                + ' '
+                                + T(java.math.BigDecimal).valueOf(
+                                    bill.amountMinor(),
+                                    T(java.util.Currency).getInstance(
+                                        safeToSpend.currencyCode()
+                                    ).getDefaultFractionDigits()
+                                  ).toPlainString()}">
+                                INR 0.00
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${safeToSpend == null
+                         or safeToSpend.upcomingBills().isEmpty()}" class="empty-state">
+                <p>No upcoming recurring bills were detected.</p>
+                <a th:href="@{/bills}" class="button button-secondary">
+                    Review bills
+                </a>
+            </div>
+        </article>
+
+        <article class="panel">
+            <div class="panel-heading">
+                <h2>Safe-to-spend settings</h2>
+            </div>
+
+            <p class="muted">
+                These settings apply only to the selected account.
+            </p>
+
+            <form method="post" th:action="@{/safe-to-spend/settings}">
+                <input type="hidden" name="accountId" th:value="${selectedAccountId}">
+
+                <label for="taxRatePercent">
+                    Tax set-aside percentage
+                </label>
+                <input id="taxRatePercent" name="taxRatePercent" type="number" min="0" max="100" step="0.01" required th:value="${settings.taxRatePercent()}">
+
+                <label for="bufferAmount">
+                    Minimum buffer
+                    (<span th:text="${selectedAccount.currencyCode}">INR</span>)
+                </label>
+                <input id="bufferAmount" name="bufferAmount" type="number" min="0" step="0.01" required th:value="${settings.bufferAmount()}">
+
+                <button type="submit" class="button button-primary">
+                    Save settings
+                </button>
+            </form>
+        </article>
+
+        <article class="panel forecast-panel">
+            <div class="panel-heading">
+                <h2>Balance forecast</h2>
+                <span class="muted">Likely range · P10–P90</span>
+            </div>
+
+            <p class="muted">
+                See how your balance may change over the next 30, 60 or 90 days.
+            </p>
+
+            <a th:href="@{/forecast(accountId=${selectedAccountId})}" class="button button-primary">
+                Open balance forecast
+            </a>
+        </article>
+
     </section>
 
-    <section class="panel onboarding-panel">
-
+    <section class="panel onboarding-panel" th:if="${accounts.isEmpty()}">
         <p class="eyebrow">GET STARTED</p>
-
         <h2>Build your financial picture.</h2>
-
         <p class="muted">
-            Create an account, add a financial account, and import your statement.
+            Create a financial account and import a statement containing a running balance.
         </p>
-
         <a th:href="@{/accounts/new}" class="button button-primary">
             Add your first account
         </a>
-
     </section>
 
 </main>

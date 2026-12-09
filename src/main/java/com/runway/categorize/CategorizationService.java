@@ -1,3 +1,4 @@
+
 package com.runway.categorize;
 
 import java.math.BigDecimal;
@@ -328,6 +329,12 @@ public class CategorizationService {
         String userId = userId(email);
 
         validateCategory(category);
+
+        if (CategoryCatalog.UNCATEGORIZED.equals(category)) {
+            throw new IllegalArgumentException(
+                    "Choose a category before creating a merchant rule."
+            );
+        }
 
         String normalizedMerchant =
                 normalizer.normalize(merchant);

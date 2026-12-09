@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -374,6 +375,19 @@ public class IncomeStreamAnalyzer {
             int occurrences,
             LocalDate expectedNextDate) {
     }
+    /**
+ * Returns the same normalized payer key used by income detection.
+ * Empty descriptions and opening-balance entries are not valid income payers.
+ */
+public Optional<String> normalizedPayerKey(String description) {
+    String normalized = normalizer.normalize(description);
+
+    if (normalized == null || normalized.isBlank() || isOpeningBalance(normalized)) {
+        return Optional.empty();
+    }
+
+    return Optional.of(identify(normalized).normalizedPayer());
+}
 
     public record IncomeStreamProposal(
             String normalizedPayer,

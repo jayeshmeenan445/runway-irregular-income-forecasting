@@ -1,3 +1,4 @@
+
 package com.runway.config;
 
 import com.runway.audit.service.AuditService;
@@ -65,8 +66,10 @@ public class SecurityConfiguration {
                 .anyRequest().authenticated()
             )
 
+            // Keep CSRF protection enabled for browser requests.
             .csrf(Customizer.withDefaults())
 
+            // Apply login throttling before username/password authentication.
             .addFilterBefore(
                     loginThrottleFilter,
                     UsernamePasswordAuthenticationFilter.class
@@ -145,20 +148,29 @@ public class SecurityConfiguration {
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login?logout")
                 .invalidateHttpSession(true)
+                .clearAuthentication(true)
                 .deleteCookies("JSESSIONID")
                 .permitAll()
             )
 
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                .sessionFixation(sessionFixation ->
+                        sessionFixation.changeSessionId()
+                )
             )
 
             .headers(headers -> headers
                 .contentTypeOptions(Customizer.withDefaults())
+
                 .frameOptions(frame -> frame.deny())
+
                 .referrerPolicy(referrer -> referrer
-                    .policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
+                    .policy(
+                        ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN
+                    )
                 )
+
                 .contentSecurityPolicy(csp -> csp
                     .policyDirectives(
                         "default-src 'self'; "

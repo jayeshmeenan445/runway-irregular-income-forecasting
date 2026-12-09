@@ -1,11 +1,22 @@
-
 package com.runway.ingestion.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockMultipartFile;
 
 class StatementParserTest {
+
+    private static final String CSV_CONTENT =
+            "Date,Description,Amount\n"
+                    + "2026-12-01,Salary,25000.00\n";
 
     private final StatementParser parser = new StatementParser();
 
@@ -96,5 +107,90 @@ class StatementParserTest {
                 "Date,,Amount\n"
                         + "2026-12-01,Salary,25000.00\n"))
                 .isInstanceOf(StatementParseException.class);
+    }
+
+    @Test
+    void parsesValidUtf8CsvUpload() {
+        MockMultipartFile file = csvFile(
+                CSV_CONTENT.getBytes(StandardCharsets.UTF_8));
+
+        ParsedStatement result = parser.parse(file);
+
+        assertThat(result.headers())
+                .containsExactly("Date", "Description", "Amount");
+        assertThat(result.rows()).hasSize(1);
+    }
+
+    @Test
+    void rejectsCsvWithMalformedUtf8() {
+        byte[] invalidUtf8 = {
+                'D', 'a', 't', 'e', ',', 'D', 'e', 's', 'c', ',', 'A', 'm', 't', '\n',
+                (byte) 0xC3, (byte) 0x28
+        };
+
+        assertThatThrownBy(() -> parser.parse(csvFile(invalidUtf8)))
+                .isInstanceOf(StatementParseException.class)
+                .hasMessageContaining("valid UTF-8");
+    }
+
+    @Test
+    void rejectsCsvLargerThanFiveMegabytes() {
+        byte[] oversized = new byte[5 * 1024 * 1024 + 1];
+
+        assertThatThrownBy(() -> parser.parse(csvFile(oversized)))
+                .isInstanceOf(StatementParseException.class)
+                .hasMessageContaining("5 MB");
+    }
+
+    @Test
+    void rejectsPdfContentWithCsvExtension() {
+        byte[] pdfLike = "%PDF-1.7".getBytes(StandardCharsets.US_ASCII);
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "statement.csv", "text/csv", pdfLike);
+
+        assertThatThrownBy(() -> parser.parse(file))
+                .isInstanceOf(StatementParseException.class)
+                .hasMessageContaining("does not match");
+    }
+
+    @Test
+    void rejectsFileWithoutPdfSignature() {
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "statement.pdf",
+                "application/pdf",
+                "not a PDF document".getBytes(StandardCharsets.UTF_8));
+
+        assertThatThrownBy(() -> parser.parse(file))
+                .isInstanceOf(StatementParseException.class)
+                .hasMessageContaining("valid PDF");
+    }
+
+    @Test
+    void rejectsPdfWithMoreThanOneHundredPages() throws IOException {
+        byte[] pdfBytes;
+
+        try (PDDocument document = new PDDocument();
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+
+            for (int page = 0; page < 101; page++) {
+                document.addPage(new PDPage());
+            }
+
+            document.save(output);
+            pdfBytes = output.toByteArray();
+        }
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "statement.pdf", "application/pdf", pdfBytes);
+
+        assertThatThrownBy(() -> parser.parse(file))
+                .isInstanceOf(StatementParseException.class)
+                .hasMessageContaining("100-page");
+    }
+
+    private MockMultipartFile csvFile(byte[] bytes) {
+        return new MockMultipartFile(
+                "file", "statement.csv", "text/csv", bytes);
     }
 }

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: shell(~{::main})}">
+<main>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">CASH FLOW PLANNING</p>
+            <h1>Balance forecast</h1>
+            <p class="muted">
+                A probability range for your account balance over the next 90 days.
+            </p>
+        </div>
+        <a th:href="@{ / }" class="button button-secondary">Dashboard</a>
+    </section>
+
+    <section class="panel">
+        <div th:if="${successMessage}" class="notice notice-success" th:text="${successMessage}"></div>
+
+        <div th:if="${errorMessage}" class="notice notice-error" th:text="${errorMessage}"></div>
+
+        <div th:if="${#lists.isEmpty(accounts)}" class="empty-state">
+            <p>You need an active account before generating a forecast.</p>
+            <a th:href="@{/accounts/new}" class="button button-primary">
+                Add an account
+            </a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(accounts)}">
+            <form method="get" th:action="@{/forecast}" class="filter-form">
+                <label for="accountId">Account</label>
+                <select id="accountId" name="accountId" onchange="this.form.submit()">
+                    <option th:each="account : ${accounts}"
+                            th:value="${account.id}"
+                            th:text="|${account.name} · ${account.currencyCode}|"
+                            th:selected="${account.id == selectedAccountId}">
+                    </option>
+                </select>
+            </form>
+
+            <div class="form-actions">
+                <form method="post" th:action="@{/forecast/generate}">
+                    <input type="hidden" name="accountId" th:value="${selectedAccountId}">
+                    <button type="submit" class="button button-primary">
+                        Generate 90-day forecast
+                    </button>
+                </form>
+
+                <form method="post" th:action="@{/forecast/backtest}">
+                    <input type="hidden" name="accountId" th:value="${selectedAccountId}">
+                    <button type="submit" class="button button-secondary">
+                        Run historical backtest
+                    </button>
+                </form>
+
+                <span class="muted">
+                    Forecast: 2,000 simulations · Backtest: up to 12 historical origins
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Forecast chart -->
+    <section class="panel forecast-panel" th:if="${!#lists.isEmpty(points)}">
+        <div class="panel-heading">
+            <h2>Projected balance range</h2>
+            <span class="muted" th:text="${selectedAccount.currencyCode}">INR</span>
+        </div>
+
+        <div class="forecast-chart-wrap">
+            <canvas id="forecastChart" th:attr="data-currency=${selectedAccount.currencyCode}" aria-label="Projected account balance from P10 to P90" aria-describedby="forecastChartData" role="img"></canvas>
+        </div>
+
+        <p id="forecastChartStatus" class="chart-status" aria-live="polite" hidden>
+            The chart could not be loaded. The forecast data remains available to assistive technology.
+        </p>
+
+        <div class="chart-legend">
+            <span>P50 · Median</span>
+            <span>P10–P90 · Likely range</span>
+        </div>
+
+        <table id="forecastChartData" class="visually-hidden" aria-label="Forecast values in currency minor units">
+            <caption>Forecast values in currency minor units</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">P10</th>
+                    <th scope="col">P50</th>
+                    <th scope="col">P90</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="point : ${points}" th:attr="data-date=${point.forecastDate},
+                             data-p10=${point.p10Minor},
+                             data-p50=${point.p50Minor},
+                             data-p90=${point.p90Minor}">
+                    <td th:text="${point.forecastDate}">2026-12-06</td>
+                    <td th:text="${point.p10Minor}">0</td>
+                    <td th:text="${point.p50Minor}">0</td>
+                    <td th:text="${point.p90Minor}">0</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Forecast assumptions -->
+    <section class="panel" th:if="${!#lists.isEmpty(points)}">
+        <h2>Forecast assumptions</h2>
+        <ul class="muted">
+            <li>
+                Starting balance comes from the latest imported running-balance value, adjusted for later-dated transactions.
+            </li>
+            <li>
+                Income forecasts use accepted income streams; pending proposals are not treated as confirmed income.
+            </li>
+            <li>
+                Recurring bills use active detections. Variable spending is based on the last 180 days.
+            </li>
+        </ul>
+    </section>
+
+    <!-- Historical backtest results -->
+    <section class="panel" th:if="${backtestResult != null}">
+        <div class="panel-heading">
+            <h2>Historical backtest results</h2>
+            <span class="muted">Model evaluation</span>
+        </div>
+
+        <p class="muted">
+            Account:
+            <strong th:text="${backtestResult.accountName}">Account</strong>
+        </p>
+
+        <div class="chart-legend">
+            <span>
+                P10–P90 coverage:
+                <strong th:text="|${#numbers.formatDecimal(backtestResult.coveragePercent, 1, 2)}%|">
+                    0%
+                </strong>
+            </span>
+
+            <span>
+                Mean absolute error:
+                <strong th:text="${backtestResult.maeMinor}">
+                    0
+                </strong>
+                minor units
+            </span>
+
+            <span>
+                Observations:
+                <strong th:text="${backtestResult.observations}">
+                    0
+                </strong>
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Origin date</th>
+                        <th scope="col">Horizon</th>
+                        <th scope="col">Observations</th>
+                        <th scope="col">Coverage</th>
+                        <th scope="col">MAE (minor units)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="origin : ${backtestResult.origins}">
+                        <td th:text="${origin.originDate}">
+                            2026-01-01
+                        </td>
+                        <td th:text="|${origin.horizonDays} days|">
+                            90 days
+                        </td>
+                        <td th:text="${origin.observations}">
+                            90
+                        </td>
+                        <td th:text="|${#numbers.formatDecimal(origin.coveragePercent, 1, 2)}%|">
+                            0%
+                        </td>
+                        <td th:text="${origin.maeMinor}">
+                            0
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="muted">
+            Coverage measures how often actual daily balances fell within the forecast P10–P90 range. Mean absolute error (MAE) measures the average absolute difference between the P50 forecast and actual balance.
+        </p>
+
+        <p class="muted">
+            Monetary error values are expressed in the account currency's minor units.
+        </p>
+    </section>
+
+    <!-- No saved forecast -->
+    <section class="panel empty-state" th:if="${#lists.isEmpty(points) and !#lists.isEmpty(accounts)}">
+        <p>No saved forecast exists for this account yet.</p>
+        <p class="muted">
+            A running-balance column from an imported statement is required. The account's opening balance is not used as a substitute.
+        </p>
+    </section>
+
+    <script th:if="${!#lists.isEmpty(points)}" th:src="@{/vendor/chart.umd.min.js}" defer></script>
+
+    <script th:src="@{/js/forecast.js}" defer></script>
+</main>
+
+</html>

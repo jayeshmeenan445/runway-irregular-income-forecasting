@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: shell(~{::main})}">
+<main>
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">CASH FLOW PLANNING</p>
+            <h1>What-if scenarios</h1>
+            <p class="muted">
+                Test a possible change against the same baseline forecast.
+                The calculation does not modify your transactions or account.
+            </p>
+        </div>
+        <a th:href="@{/forecast}" class="button button-secondary">View forecast</a>
+    </section>
+
+    <section class="panel">
+        <div th:if="${successMessage}" class="notice notice-success"
+             th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="notice notice-error"
+             th:text="${errorMessage}"></div>
+
+        <div th:if="${#lists.isEmpty(accounts)}" class="empty-state">
+            <p>You need an active account before creating a scenario.</p>
+            <a th:href="@{/accounts/new}" class="button button-primary">
+                Add an account
+            </a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(accounts)}">
+            <form method="get" th:action="@{/scenarios}" class="filter-form">
+                <label for="accountId">Account</label>
+                <select id="accountId" name="accountId">
+                    <option th:each="account : ${accounts}"
+                            th:value="${account.id}"
+                            th:text="|${account.name} · ${account.currencyCode}|"
+                            th:selected="${account.id == selectedAccountId}">
+                    </option>
+                </select>
+                <button type="submit" class="button button-secondary">
+                    Change account
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel" th:if="${selectedAccount != null}">
+        <div class="panel-heading">
+            <h2>Create a scenario</h2>
+            <span class="muted" th:text="${selectedAccount.currencyCode}">INR</span>
+        </div>
+
+        <p class="muted">
+            Add at least one change. Leave unrelated fields empty.
+            Amounts are entered in the account's major currency units.
+        </p>
+
+        <form method="post" th:action="@{/scenarios/run}" class="form-stack">
+            <input type="hidden" name="accountId" th:value="${selectedAccountId}">
+
+            <div class="form-group">
+                <label for="scenarioName">Scenario name</label>
+                <input id="scenarioName" name="name" type="text"
+                       maxlength="120" required
+                       placeholder="Example: Delay next salary">
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="incomeStreamId">Income stream (optional)</label>
+                    <select id="incomeStreamId" name="incomeStreamId">
+                        <option value="">No income change</option>
+                        <option th:each="option : ${incomeOptions}"
+                                th:value="${option.id}"
+                                th:text="${option.label}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="delayDays">Delay selected income (days)</label>
+                    <input id="delayDays" name="delayDays" type="number"
+                           min="0" max="365" step="1" value="0">
+                    <p class="muted small">
+                        Enter a value greater than zero, or select removal below.
+                    </p>
+                </div>
+            </div>
+
+            <label class="checkbox-label">
+                <input type="checkbox" id="removeIncome" name="removeIncome"
+                       value="true">
+                Remove the selected income stream from this scenario
+            </label>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="oneOffAmount">
+                        One-off amount (optional)
+                    </label>
+                    <input id="oneOffAmount" name="oneOffAmount"
+                           type="number" step="any"
+                           placeholder="Positive = income, negative = expense">
+                </div>
+
+                <div class="form-group">
+                    <label for="oneOffDate">One-off date</label>
+                    <input id="oneOffDate" name="oneOffDate" type="date"
+                           th:attr="min=${firstAllowedDate},max=${lastAllowedDate}">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="recurringBillId">
+                        Recurring bill (optional)
+                    </label>
+                    <select id="recurringBillId" name="recurringBillId">
+                        <option value="">No bill change</option>
+                        <option th:each="option : ${billOptions}"
+                                th:value="${option.id}"
+                                th:text="${option.label}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="changedBillAmount">
+                        New recurring bill amount
+                    </label>
+                    <input id="changedBillAmount" name="changedBillAmount"
+                           type="number" min="0" step="any"
+                           placeholder="Positive amount">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="button button-primary">
+                    Calculate scenario
+                </button>
+                <span class="muted small">
+                    Uses the same simulation seed for a fair baseline comparison.
+                </span>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${scenarioResult != null
+            and !#lists.isEmpty(comparisonPoints)}">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">CALCULATION RESULT</p>
+                <h2 th:text="${scenarioResult.name}">Scenario</h2>
+            </div>
+            <span class="muted"
+                  th:text="${scenarioResult.currencyCode}">INR</span>
+        </div>
+
+        <p class="muted">
+            Baseline and scenario use the same starting inputs and simulation
+            seed. The chart compares their median (P50) paths and shows each
+            forecast's P10–P90 range.
+        </p>
+
+        <div class="forecast-chart-wrap">
+            <canvas id="scenarioChart"
+                    th:attr="data-currency=${scenarioResult.currencyCode}"
+                    role="img"
+                    aria-label="Comparison of baseline and what-if forecast ranges">
+            </canvas>
+        </div>
+
+        <p id="scenarioChartStatus" class="chart-status" aria-live="polite" hidden>
+            The chart could not be loaded. The comparison table is still available.
+        </p>
+
+        <div class="chart-legend">
+            <span>Baseline · P50</span>
+            <span>What-if · P50</span>
+            <span>P10–P90 · Forecast range</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="scenarioComparisonData" class="data-table"
+                   aria-label="Baseline and what-if forecast values in minor units">
+                <caption class="visually-hidden">
+                    Baseline and scenario forecast values in minor currency units
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Baseline P10</th>
+                        <th scope="col">Baseline P50</th>
+                        <th scope="col">Baseline P90</th>
+                        <th scope="col">What-if P10</th>
+                        <th scope="col">What-if P50</th>
+                        <th scope="col">What-if P90</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="point : ${comparisonPoints}"
+                        th:attr="data-date=${point.date},
+                                 data-base-p10=${point.baselineP10},
+                                 data-base-p50=${point.baselineP50},
+                                 data-base-p90=${point.baselineP90},
+                                 data-scenario-p10=${point.scenarioP10},
+                                 data-scenario-p50=${point.scenarioP50},
+                                 data-scenario-p90=${point.scenarioP90}">
+                        <td th:text="${point.date}">2026-12-07</td>
+                        <td th:text="${point.baselineP10}">0</td>
+                        <td th:text="${point.baselineP50}">0</td>
+                        <td th:text="${point.baselineP90}">0</td>
+                        <td th:text="${point.scenarioP10}">0</td>
+                        <td th:text="${point.scenarioP50}">0</td>
+                        <td th:text="${point.scenarioP90}">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="muted small">
+            Values in the table are integer minor currency units. Scenario
+            definitions are saved; comparison results are shown for this
+            calculation and are not stored as historical snapshots.
+        </p>
+    </section>
+
+    <section class="panel" th:if="${selectedAccount != null}">
+        <div class="panel-heading">
+            <h2>Saved scenario history</h2>
+            <span class="muted"
+                  th:text="|${#lists.size(scenarioHistory)} saved|">0 saved</span>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(scenarioHistory)}">
+            <p>No scenarios have been saved for this account yet.</p>
+            <p class="muted">A scenario is saved only after its calculation succeeds.</p>
+        </div>
+
+        <div class="table-wrapper" th:unless="${#lists.isEmpty(scenarioHistory)}">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Changes</th>
+                        <th scope="col">Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${scenarioHistory}">
+                        <td th:text="${item.name}">Scenario name</td>
+                        <td th:text="${item.summary}">Scenario changes</td>
+                        <td th:text="${item.createdAt}">
+                            07 Dec 2026 10:30
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <script th:if="${scenarioResult != null
+            and !#lists.isEmpty(comparisonPoints)}"
+            th:src="@{/vendor/chart.umd.min.js}" defer></script>
+    <script th:src="@{/js/scenarios.js}" defer></script>
+</main>
+</html>

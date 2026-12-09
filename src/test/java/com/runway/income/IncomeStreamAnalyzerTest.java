@@ -140,4 +140,56 @@ class IncomeStreamAnalyzerTest {
                 amountMinor
         );
     }
+    @Test
+void shouldReturnSamePayerKeyUsedByIncomeGrouping() {
+    assertThat(analyzer.normalizedPayerKey("Acme UPI Payment"))
+            .contains("acme");
+
+    assertThat(analyzer.normalizedPayerKey("Project A payment"))
+            .contains("project a");
+
+    assertThat(analyzer.normalizedPayerKey("Project A transfer"))
+            .contains("project a");
+}
+
+@Test
+void shouldNotReturnPayerKeyForOpeningBalanceOrInvalidDescription() {
+    assertThat(analyzer.normalizedPayerKey("Opening Balance"))
+            .isEmpty();
+
+    assertThat(analyzer.normalizedPayerKey("Opening Balance Adjustment"))
+            .isEmpty();
+
+    assertThat(analyzer.normalizedPayerKey(null))
+            .isEmpty();
+
+    assertThat(analyzer.normalizedPayerKey("UPI 123456"))
+            .isEmpty();
+}
+@Test
+void shouldMatchHistoricalSampleKeyWithAcceptedIncomeStreamPayer() {
+
+    List<IncomeStreamAnalyzer.Credit> credits = List.of(
+            credit("2025-01-01", "Acme UPI Payment", 10000),
+            credit("2025-01-31", "Acme Payment", 10000),
+            credit("2025-01-01", "Project A payment", 20000),
+            credit("2025-01-31", "Project A transfer", 20000)
+    );
+
+    List<IncomeStreamAnalyzer.IncomeStreamResult> results =
+            analyzer.analyze(credits);
+
+    assertThat(results).hasSize(2);
+
+    for (IncomeStreamAnalyzer.IncomeStreamResult result : results) {
+        assertThat(analyzer.normalizedPayerKey(
+                result.normalizedPayer()))
+                .contains(result.normalizedPayer());
+    }
+
+    assertThat(results)
+            .extracting(
+                    IncomeStreamAnalyzer.IncomeStreamResult::normalizedPayer)
+            .containsExactlyInAnyOrder("acme", "project a");
+}
 }

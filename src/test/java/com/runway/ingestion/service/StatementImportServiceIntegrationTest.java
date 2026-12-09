@@ -576,6 +576,90 @@ void shouldHandleTwoConcurrentImportsOfSameFile() throws Exception {
         assertEquals(1, importCount());
     }
 
+    @Test
+    void shouldRejectRowWhenBothDebitAndCreditAreBlank() {
+
+        ParsedStatement statement = new ParsedStatement(
+                List.of("Date", "Description", "Debit", "Credit"),
+                List.of(
+                        List.of("12/01/2026", "Missing amount", "", "")
+                ),
+                "CSV"
+        );
+
+        ImportMappingForm mapping = validMapping();
+        mapping.setAmountColumn(null);
+        mapping.setDebitColumn("Debit");
+        mapping.setCreditColumn("Credit");
+
+        ImportResult result = importService.importStatement(
+                user.getEmail(),
+                "blank-debit-credit.csv",
+                "blank-debit-credit-file".getBytes(),
+                statement,
+                mapping
+        );
+
+        assertEquals(1, result.totalRows());
+        assertEquals(0, result.importedRows());
+        assertEquals(0, result.skippedRows());
+        assertEquals(1, result.errorRows());
+
+        assertEquals(0, transactionCount());
+        assertEquals(1, importCount());
+
+        String status = jdbc.queryForObject(
+                """
+                SELECT import_status
+                FROM statement_import
+                WHERE account_id = ? AND user_id = ?
+                """,
+                String.class,
+                account.getId(),
+                user.getId()
+        );
+
+        assertEquals("FAILED", status);
+    }
+
+    @Test
+    void shouldRejectAmountWithMoreFractionDigitsThanCurrencyAllows() {
+
+        ParsedStatement statement = new ParsedStatement(
+                List.of("Date", "Description", "Amount"),
+                List.of(
+                        List.of("12/01/2026", "Excess precision", "125.001")
+                ),
+                "CSV"
+        );
+
+        ImportResult result = importService.importStatement(
+                user.getEmail(),
+                "excess-precision.csv",
+                "excess-precision-file".getBytes(),
+                statement,
+                validMapping()
+        );
+
+        assertEquals(1, result.totalRows());
+        assertEquals(0, result.importedRows());
+        assertEquals(1, result.errorRows());
+        assertEquals(0, transactionCount());
+
+        String status = jdbc.queryForObject(
+                """
+                SELECT import_status
+                FROM statement_import
+                WHERE account_id = ? AND user_id = ?
+                """,
+                String.class,
+                account.getId(),
+                user.getId()
+        );
+
+        assertEquals("FAILED", status);
+    }
+
     private int transactionCount() {
 
         return jdbc.queryForObject(

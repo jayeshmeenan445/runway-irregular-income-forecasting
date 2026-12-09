@@ -1,3 +1,4 @@
+
 package com.runway.categorize;
 
 import java.util.Optional;
@@ -100,6 +101,30 @@ class BuiltInKeywordCategorizerTest {
         assertEquals(
                 Optional.of("Transfers"),
                 categorizer.categorize("UPI transfer payment")
+        );
+    }
+
+    @Test
+    void doesNotCategorizeOpeningBalanceAsIncomeOrExpense() {
+        assertEquals(
+                Optional.empty(),
+                categorizer.categorize("Opening balance")
+        );
+    }
+
+    @Test
+    void doesNotCategorizeInitialAccountBalance() {
+        assertEquals(
+                Optional.empty(),
+                categorizer.categorize("Initial account balance")
+        );
+    }
+
+    @Test
+    void doesNotCategorizeOpeningBalanceWithAccountReference() {
+        assertEquals(
+                Optional.empty(),
+                categorizer.categorize("Opening balance Main Savings")
         );
     }
 }

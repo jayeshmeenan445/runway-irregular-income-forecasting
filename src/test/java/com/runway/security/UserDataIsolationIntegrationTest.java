@@ -1,4 +1,24 @@
+
 package com.runway.security;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.runway.accounts.domain.Account;
 import com.runway.accounts.repository.AccountRepository;
@@ -6,22 +26,6 @@ import com.runway.audit.domain.AuditEvent;
 import com.runway.audit.repository.AuditEventRepository;
 import com.runway.identity.domain.AppUser;
 import com.runway.identity.repository.AppUserRepository;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:runway-web-isolation;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE"
@@ -112,6 +116,10 @@ class UserDataIsolationIntegrationTest {
         );
     }
 
+    // ---------------------------------------------------------
+    // USER DATA ISOLATION
+    // ---------------------------------------------------------
+
     @Test
     @WithMockUser(username = "webusera@example.com")
     void accountsPageShouldOnlyDisplayAuthenticatedUsersAccounts()
@@ -154,6 +162,10 @@ class UserDataIsolationIntegrationTest {
                 ));
     }
 
+    // ---------------------------------------------------------
+    // AUTHENTICATION REQUIREMENTS
+    // ---------------------------------------------------------
+
     @Test
     void accountsPageShouldRequireAuthentication()
             throws Exception {
@@ -170,5 +182,95 @@ class UserDataIsolationIntegrationTest {
         mockMvc.perform(get("/audit"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("http://localhost/login"));
+    }
+
+    // ---------------------------------------------------------
+    // CSRF PROTECTION
+    // ---------------------------------------------------------
+
+    @Test
+    void loginPostShouldRejectRequestWithoutCsrfToken()
+            throws Exception {
+
+        mockMvc.perform(post("/login")
+                        .param("username", "webusera@example.com")
+                        .param("password", "test-password"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "webusera@example.com")
+    void logoutPostShouldRejectRequestWithoutCsrfToken()
+            throws Exception {
+
+        mockMvc.perform(post("/logout"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "webusera@example.com")
+    void logoutPostShouldAcceptValidCsrfToken()
+            throws Exception {
+
+        mockMvc.perform(post("/logout").with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?logout"));
+    }
+
+    // ---------------------------------------------------------
+    // SECURITY HEADERS
+    // ---------------------------------------------------------
+
+    @Test
+    void loginPageShouldIncludeSecurityHeaders()
+            throws Exception {
+
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+
+                .andExpect(header().string(
+                        "X-Content-Type-Options",
+                        "nosniff"
+                ))
+
+                .andExpect(header().string(
+                        "X-Frame-Options",
+                        "DENY"
+                ))
+
+                .andExpect(header().string(
+                        "Referrer-Policy",
+                        "strict-origin-when-cross-origin"
+                ))
+
+                .andExpect(header().string(
+                        "Content-Security-Policy",
+                        org.hamcrest.Matchers.containsString(
+                                "default-src 'self'"
+                        )
+                ));
+    }
+
+    @Test
+    @WithMockUser(username = "webusera@example.com")
+    void authenticatedPagesShouldIncludeSecurityHeaders()
+            throws Exception {
+
+        mockMvc.perform(get("/accounts"))
+                .andExpect(status().isOk())
+
+                .andExpect(header().string(
+                        "X-Content-Type-Options",
+                        "nosniff"
+                ))
+
+                .andExpect(header().string(
+                        "X-Frame-Options",
+                        "DENY"
+                ))
+
+                .andExpect(header().exists(
+                        "Content-Security-Policy"
+                ));
     }
 }

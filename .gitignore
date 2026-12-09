@@ -34,3 +34,43 @@ phase1-remaining-inspection.txt
 
 # GitHub modernization extension artifacts
 .github/modernize/
+
+@'
+
+# Python environments and generated files
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Local analytics credentials
+*.token
+analytics-service/.env
+
+# Temporary archives and backup files
+*.zip
+*.bak
+'@ | Add-Content .gitignore
+# Machine-specific configuration
+src/main/resources/application-local.properties
+
+# Machine-specific configuration and secrets
+src/main/resources/application-local.properties
+*.token
+
+# Local Python environments
+.venv/
+**/.venv/
+
+# Local archives and backups
+*.zip
+*.bak
+
+# Temporary phase-application files
+README-apply.txt
+phase5-csp-fix-apply.ps1
+phase5a-apply.ps1
+project-instructions.txt

@@ -517,11 +517,24 @@ public class StatementImportService {
                     currencyCode);
         }
 
-        BigDecimal debit = parseOptionalDecimal(
-                value(statement, row, mapping.getDebitColumn()));
+        String debitValue = value(
+                statement,
+                row,
+                mapping.getDebitColumn());
 
-        BigDecimal credit = parseOptionalDecimal(
-                value(statement, row, mapping.getCreditColumn()));
+        String creditValue = value(
+                statement,
+                row,
+                mapping.getCreditColumn());
+
+        if ((debitValue == null || debitValue.isBlank())
+                && (creditValue == null || creditValue.isBlank())) {
+            throw new IllegalArgumentException(
+                    "Both debit and credit amounts are empty.");
+        }
+
+        BigDecimal debit = parseOptionalDecimal(debitValue);
+        BigDecimal credit = parseOptionalDecimal(creditValue);
 
         return toMinor(
                 credit.subtract(debit),

@@ -1,3 +1,4 @@
+
 package com.runway.categorize.web;
 
 import com.runway.categorize.CategorizationService;
@@ -18,28 +19,19 @@ public class CategorizationController {
 
     private final CategorizationService service;
 
-    public CategorizationController(
-            CategorizationService service) {
+    public CategorizationController(CategorizationService service) {
         this.service = service;
     }
 
     @GetMapping("/categorization")
-    public String page(
-            Principal principal,
-            Model model) {
+    public String page(Principal principal, Model model) {
 
-        PageData data = service.getPageData(
-                principal.getName()
-        );
+        PageData data = service.getPageData(principal.getName());
 
         model.addAttribute("transactions", data.transactions());
         model.addAttribute("rules", data.rules());
         model.addAttribute("categories", data.categories());
-
-        model.addAttribute(
-                "pageTitle",
-                "Categorization · Runway"
-        );
+        model.addAttribute("pageTitle", "Categorization · Runway");
 
         return "categorize/list";
     }
@@ -50,18 +42,26 @@ public class CategorizationController {
             RedirectAttributes redirectAttributes) {
 
         try {
+            int count = service.categorizeUncategorized(principal.getName());
 
-            int count = service.categorizeUncategorized(
-                    principal.getName()
-            );
+            String message;
+
+            if (count == 0) {
+                message = "No additional transactions were categorized. "
+                        + "Existing categories were left unchanged.";
+            } else if (count == 1) {
+                message = "1 additional transaction categorized in this run.";
+            } else {
+                message = count
+                        + " additional transactions categorized in this run.";
+            }
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
-                    count + " transaction(s) categorized."
+                    message
             );
 
         } catch (IllegalArgumentException exception) {
-
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
                     exception.getMessage()
@@ -75,13 +75,11 @@ public class CategorizationController {
     public String correctTransaction(
             @PathVariable String id,
             @RequestParam String category,
-            @RequestParam(defaultValue = "false")
-                    boolean createRule,
+            @RequestParam(defaultValue = "false") boolean createRule,
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
         try {
-
             service.correctTransaction(
                     principal.getName(),
                     id,
@@ -97,7 +95,6 @@ public class CategorizationController {
             );
 
         } catch (IllegalArgumentException exception) {
-
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
                     exception.getMessage()
@@ -115,7 +112,6 @@ public class CategorizationController {
             RedirectAttributes redirectAttributes) {
 
         try {
-
             service.createRule(
                     principal.getName(),
                     merchant,
@@ -128,7 +124,6 @@ public class CategorizationController {
             );
 
         } catch (IllegalArgumentException exception) {
-
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
                     exception.getMessage()
@@ -145,7 +140,6 @@ public class CategorizationController {
             RedirectAttributes redirectAttributes) {
 
         try {
-
             service.deleteRule(
                     principal.getName(),
                     id
@@ -157,7 +151,6 @@ public class CategorizationController {
             );
 
         } catch (IllegalArgumentException exception) {
-
             redirectAttributes.addFlashAttribute(
                     "errorMessage",
                     exception.getMessage()
